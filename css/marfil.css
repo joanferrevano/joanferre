@@ -435,8 +435,9 @@ p  { max-width: var(--w-text); text-wrap: pretty; }
 .piece--v { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--s-8); align-items: start; }
 .piece--v .piece__stage { --ratio: 9 / 16; }
 .piece--v .piece__body { padding-top: var(--s-3); }
-/* algo más abajo que el centro, para no tapar el rótulo de la portada */
-.piece--v .video-facade__play { top: 12%; }
+/* más abajo que el centro, para no tapar el rótulo de la portada;
+   si una portada lo pide: style="--play-y: …" en .piece__stage */
+.piece--v .video-facade__play { top: var(--play-y, 18%); }
 .piece__link { justify-self: start; padding-block: var(--s-1); }
 .piece--h .piece__link { grid-column: 1 / -1; }
 .piece__note { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--stone); }
