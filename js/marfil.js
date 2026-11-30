@@ -3,7 +3,7 @@
    1. Año del pie.
    2. Revelado suave al hacer scroll (solo mejora; sin JS todo se ve).
    3. Vídeos bajo demanda: el reproductor solo se carga al pulsar.
-   4. Formulario de contacto (Formspree + antispam, lógica conservada).
+   4. Formulario de contacto (API propia + antispam).
    5. Tema claro / oscuro.
    6. Copiar correo.
    7. Hora local en el pie.
@@ -88,8 +88,15 @@
     var BLOCK_WINDOW_MS   = 2   * 60 * 1000;
     var BLOCK_DURATION_MS = 15  * 60 * 1000;
     var BTN_COOLDOWN_S    = 60;
-    var TURNSTILE_ENABLED = false;
-    var FORM_ENDPOINT     = 'https://formspree.io/f/xvzyeobb';
+
+    /* API propia y sus límites */
+    var API              = 'https://joan-server.tail3972b3.ts.net/contacto';
+    var TOKEN_TIMEOUT_MS = 5000;
+    var SEND_TIMEOUT_MS  = 8000;
+    var TOKEN_MIN_MS     = 3250;                  /* la API exige 3 s; con margen */
+    var TOKEN_MAX_MS     = 23 * 60 * 60 * 1000;   /* caduca a las 24 h */
+    var MENSAJE_MAX      = 3000;
+    var CORREO           = 'joanferrecontact@gmail.com';
 
     var LS_LAST  = 'jfv_form_last';
     var LS_TIMES = 'jfv_form_times';
@@ -133,53 +140,197 @@
     }
 
     var FIELDS = ['nombre', 'email', 'asunto', 'mensaje'];
+    var btn = document.getElementById('form-submit-btn');
+    var counter = document.getElementById('mensaje-contador');
+    var correoBox = document.getElementById('form-correo');
+    var sending = false;
 
-    function clearInvalid(field) {
-      field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-describedby');
+    function getField(id) { return form.querySelector('#' + id); }
+    function readValues() {
+      var values = {};
+      FIELDS.forEach(function (id) { values[id] = getField(id).value.trim(); });
+      return values;
     }
+    /* La API no tiene campo de asunto: viaja al principio del mensaje */
+    function composeMessage(values) {
+      return (values.asunto ? 'Asunto: ' + values.asunto + '\n\n' : '') + values.mensaje;
+    }
+
+    function updateCounter() {
+      var total = composeMessage(readValues()).length;
+      counter.textContent = total + ' / ' + MENSAJE_MAX + ' caracteres, asunto incluido';
+      counter.classList.toggle('is-over', total > MENSAJE_MAX);
+    }
+
+    function setFieldError(id, msg) {
+      var field = getField(id);
+      var described = id === 'mensaje' ? [counter.id] : [];
+      document.getElementById(id + '-error').textContent = msg;
+      if (msg) {
+        field.setAttribute('aria-invalid', 'true');
+        described.unshift(id + '-error');
+      } else {
+        field.removeAttribute('aria-invalid');
+      }
+      if (described.length) field.setAttribute('aria-describedby', described.join(' '));
+      else field.removeAttribute('aria-describedby');
+    }
+    function clearErrors() {
+      FIELDS.forEach(function (id) { setFieldError(id, ''); });
+    }
+
     FIELDS.forEach(function (id) {
-      var field = form.querySelector('#' + id);
-      if (field) field.addEventListener('input', function () { clearInvalid(field); });
+      getField(id).addEventListener('input', function () {
+        setFieldError(id, '');
+        updateCounter();
+      });
     });
+    updateCounter();
 
-    /* Devuelve null o { msg, field }: el campo que hay que corregir */
-    function validateFields() {
-      var nombre  = ((form.querySelector('#nombre')  || {}).value || '').trim();
-      var email   = ((form.querySelector('#email')   || {}).value || '').trim();
-      var asunto  = ((form.querySelector('#asunto')  || {}).value || '').trim();
-      var mensaje = ((form.querySelector('#mensaje') || {}).value || '').trim();
+    /* Mismos límites que la API. Devuelve { campo: mensaje } con lo que falla */
+    function validate(values) {
+      var errors = {};
+      var full = composeMessage(values);
 
-      if (!nombre || !email || !asunto || !mensaje)
-        return { msg: 'Completa todos los campos obligatorios.',
-                 field: FIELDS[[nombre, email, asunto, mensaje].indexOf('')] };
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-        return { msg: 'El email no tiene un formato válido.', field: 'email' };
-      if (nombre.length < 2)
-        return { msg: 'El nombre es demasiado corto.', field: 'nombre' };
-      if (mensaje.length < 10)
-        return { msg: 'El mensaje es demasiado corto (mín. 10 caracteres).', field: 'mensaje' };
-      return null;
+      if (!values.nombre) errors.nombre = 'Escribe tu nombre.';
+      else if (values.nombre.length > 100) errors.nombre = 'El nombre admite como mucho 100 caracteres.';
+
+      if (!values.email) errors.email = 'Escribe tu email.';
+      else if (values.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
+        errors.email = 'El email no tiene un formato válido.';
+
+      if (!values.asunto) errors.asunto = 'Escribe un asunto.';
+
+      if (!values.mensaje) errors.mensaje = 'Escribe tu mensaje.';
+      else if (values.mensaje.length < 10) errors.mensaje = 'El mensaje es demasiado corto (mín. 10 caracteres).';
+      else if (full.length > MENSAJE_MAX)
+        errors.mensaje = 'El asunto y el mensaje juntos no pueden pasar de ' + MENSAJE_MAX + ' caracteres.';
+      else if ((full.match(/https?:\/\/|www\./gi) || []).length > 3)
+        errors.mensaje = 'Incluye como mucho 3 enlaces entre el asunto y el mensaje.';
+
+      return errors;
     }
 
     /* Los avisos usan clases (is-error / is-warn / is-ok) en vez de colores
        en línea, para mantener el contraste sobre el fondo marfil. */
     function setAviso(msg, kind) {
+      correoBox.hidden = true;
       aviso.className = 'form__aviso';
       void aviso.offsetWidth;   /* reinicia la entrada si se repite el aviso */
       aviso.textContent = msg;
       aviso.className = 'form__aviso' + (kind ? ' is-' + kind : '');
     }
 
+    /* La API no puede recibir el mensaje: se ofrece el correo, sin borrar nada */
+    function showUnavailable() {
+      setAviso('Ahora mismo no puedo recibir mensajes por aquí. Escríbeme a ', 'error');
+      var link = document.createElement('a');
+      link.className = 'link';
+      link.href = 'mailto:' + CORREO;
+      link.textContent = CORREO;
+      aviso.appendChild(link);
+      if (!correoBox.firstChild) correoBox.appendChild(createCopyButton(CORREO));
+      correoBox.hidden = false;
+    }
+
+    function showSuccess() {
+      setAviso('¡Mensaje enviado! Te responderé pronto.', 'ok');
+      form.reset();
+      clearErrors();
+      updateCounter();
+    }
+
+    /* fetch con tope de tiempo. Falla si no hay respuesta (red, CORS, tiempo) */
+    async function requestJson(url, options, ms) {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, ms);
+      options.signal = controller.signal;
+      try {
+        var res = await fetch(url, options);
+        var data = await res.json().catch(function () { return null; });
+        return { status: res.status, data: data || {} };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /* Cada token sirve para un solo mensaje. La promesa da null si no se consigue */
+    var tokenRequest;
+    function requestToken() {
+      tokenRequest = requestJson(API + '/token', { cache: 'no-store' }, TOKEN_TIMEOUT_MS)
+        .then(function (r) {
+          return r.status === 200 && r.data.token ? { value: r.data.token, since: Date.now() } : null;
+        })
+        .catch(function () { return null; });
+      return tokenRequest;
+    }
+    requestToken();
+
+    /* Devuelve true solo si la API ha aceptado el mensaje */
+    async function send(values, trap) {
+      var token = await tokenRequest;
+      if (token && Date.now() - token.since > TOKEN_MAX_MS) token = await requestToken();
+      if (!token) {
+        showUnavailable();
+        requestToken();   /* para que un segundo intento pueda funcionar */
+        return false;
+      }
+
+      var wait = TOKEN_MIN_MS - (Date.now() - token.since);
+      if (wait > 0) await new Promise(function (resolve) { setTimeout(resolve, wait); });
+
+      var r;
+      try {
+        r = await requestJson(API + '/mensaje', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: values.nombre,
+            email: values.email,
+            mensaje: composeMessage(values),
+            token: token.value,
+            web: trap
+          })
+        }, SEND_TIMEOUT_MS);
+      } catch (e) {
+        showUnavailable();
+        return false;
+      }
+
+      if (r.status === 200 || r.status === 201) {
+        recordSubmit();
+        showSuccess();
+        requestToken();
+        return true;
+      }
+
+      if (r.status === 400 && r.data.error === 'validacion') {
+        var msg = r.data.detalle || 'Revisa los datos del formulario.';
+        if (['nombre', 'email', 'mensaje'].indexOf(r.data.campo) !== -1) {
+          setFieldError(r.data.campo, msg);
+          getField(r.data.campo).focus();
+        } else {
+          setAviso(msg, 'error');
+        }
+      } else if (r.status === 429) {
+        setAviso(r.data.detalle || 'Has enviado demasiados mensajes seguidos. Espera unos minutos.', 'error');
+      } else if (r.status === 413) {
+        setAviso(r.data.detalle || 'El mensaje es demasiado grande.', 'error');
+      } else {
+        showUnavailable();
+        if (r.data.error === 'token') requestToken();
+      }
+      return false;
+    }
+
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      var btn = document.getElementById('form-submit-btn');
+      if (sending) return;
 
-      /* 1 · Honeypot */
-      var hp = form.querySelector('[name="website"]');
-      if (hp && hp.value !== '') {
-        setAviso('Mensaje enviado. Te respondo pronto.', 'ok');
-        form.reset();
+      /* 1 · Honeypots: si viene relleno es un bot; no se envía a ningún sitio */
+      var trap = getField('web').value;
+      if (trap !== '' || getField('website').value !== '') {
+        showSuccess();
         return;
       }
 
@@ -198,56 +349,33 @@
       }
 
       /* 4 · Validación */
-      FIELDS.forEach(function (id) {
-        var field = form.querySelector('#' + id);
-        if (field) clearInvalid(field);
-      });
-      var err = validateFields();
-      if (err) {
-        setAviso(err.msg, 'error');
-        var bad = form.querySelector('#' + err.field);
-        if (bad) {
-          bad.setAttribute('aria-invalid', 'true');
-          bad.setAttribute('aria-describedby', 'form-aviso');
-          bad.focus();
-        }
+      clearErrors();
+      setAviso('', '');
+      var values = readValues();
+      var errors = validate(values);
+      var invalid = FIELDS.filter(function (id) { return errors[id]; });
+      if (invalid.length) {
+        invalid.forEach(function (id) { setFieldError(id, errors[id]); });
+        getField(invalid[0]).focus();
         return;
       }
 
-      /* 5 · Turnstile (desactivado, como en la versión original) */
-      if (TURNSTILE_ENABLED) {
-        var token = form.querySelector('[name="cf-turnstile-response"]');
-        if (!token || !token.value) {
-          setAviso('Completa el captcha antes de enviar.', 'error');
-          return;
-        }
-      }
-
-      /* 6 · Envío a Formspree */
-      if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
-      setAviso('', '');
-
+      /* 5 · Envío a la API */
+      sending = true;
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      var sent = false;
       try {
-        var res = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Accept': 'application/json' },
-          body: new FormData(form)
-        });
-        if (res.ok) {
-          recordSubmit();
-          setAviso('Mensaje enviado. Te respondo pronto.', 'ok');
-          form.reset();
-          if (TURNSTILE_ENABLED && window.turnstile) window.turnstile.reset();
-          if (btn) {
-            btn.textContent = 'Enviado ✓';
-            setTimeout(function () { startBtnCooldown(btn, BTN_COOLDOWN_S); }, 1600);
-          }
+        sent = await send(values, trap);
+      } finally {
+        sending = false;
+        if (sent) {
+          btn.textContent = 'Enviado ✓';
+          setTimeout(function () { startBtnCooldown(btn, BTN_COOLDOWN_S); }, 1600);
         } else {
-          throw new Error('HTTP ' + res.status);
+          btn.disabled = false;
+          btn.textContent = 'Enviar mensaje';
         }
-      } catch (fetchErr) {
-        setAviso('Error al enviar. Escríbeme directamente al email.', 'error');
-        if (btn) { btn.disabled = false; btn.textContent = 'Enviar mensaje'; }
       }
     });
   }
@@ -367,7 +495,11 @@
     box.className = 'mail-copy';
     link.parentNode.insertBefore(box, link);
     box.appendChild(link);
+    box.appendChild(createCopyButton(email));
+  });
 
+  /* También lo usa el formulario cuando la API no responde */
+  function createCopyButton(email) {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy-btn';
@@ -378,7 +510,6 @@
         '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
         '<path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>Copiado</span>' +
       '<span class="copy-btn__state copy-btn__state--error">No se pudo copiar</span>';
-    box.appendChild(btn);
 
     var timer;
     function show(state, message) {
@@ -397,7 +528,8 @@
         function () { show('error', 'No se pudo copiar el correo. Selecciónalo a mano.'); }
       );
     });
-  });
+    return btn;
+  }
 
   /* ── 7. Hora local en el pie ────────────────────────────────── */
   var footBottom = document.querySelector('.site-footer__bottom');

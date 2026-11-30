@@ -11,7 +11,7 @@ Sitio estático (HTML + CSS + JS sin dependencias ni build). Sistema visual «Ma
 | `video.html` | Área de Edición de vídeo |
 | `batoilogic.html` | Ficha del proyecto BatoiLOGIC |
 | `about.html` | Sobre mí |
-| `contact.html` | Contacto (formulario Formspree) |
+| `contact.html` | Contacto (el formulario envía a una API propia; solo funciona desde la web publicada) |
 | `youtube.html` | Solo redirige a la portada (meta refresh + JS) para no romper enlaces antiguos. Su contenido anterior está en el historial de git |
 | `404.html` | Página de error. Usa URL completas porque GitHub Pages la sirve desde cualquier ruta |
 

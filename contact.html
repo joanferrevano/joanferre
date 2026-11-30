@@ -96,34 +96,51 @@
             <h2 class="sr-only">Formulario de contacto</h2>
             <form class="form" id="contact-form" novalidate>
 
-              <!-- Honeypot: oculto para personas, lo rellenan los bots (conservado de la versión anterior) -->
+              <!-- Honeypots: ocultos para personas, los rellenan los bots («web» lo espera la API) -->
               <div class="form__trap" aria-hidden="true">
                 <label for="website">Página web (no rellenar)</label>
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" value="" />
+                <label for="web">Web (no rellenar)</label>
+                <input type="text" id="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" value="" />
               </div>
 
               <div class="form__row">
-                <div class="form__group">
-                  <label for="nombre" class="form__label">Nombre</label>
-                  <input type="text" id="nombre" name="nombre" class="form__input" required autocomplete="name" />
+                <div class="form__field">
+                  <div class="form__group">
+                    <label for="nombre" class="form__label">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" class="form__input" required maxlength="100" autocomplete="name" />
+                  </div>
+                  <p class="form__error" id="nombre-error" aria-live="polite"></p>
                 </div>
-                <div class="form__group">
-                  <label for="email" class="form__label">Email</label>
-                  <input type="email" id="email" name="email" class="form__input" required autocomplete="email" />
+                <div class="form__field">
+                  <div class="form__group">
+                    <label for="email" class="form__label">Email</label>
+                    <input type="email" id="email" name="email" class="form__input" required maxlength="200" autocomplete="email" />
+                  </div>
+                  <p class="form__error" id="email-error" aria-live="polite"></p>
                 </div>
               </div>
-              <div class="form__group">
-                <label for="asunto" class="form__label">Asunto</label>
-                <input type="text" id="asunto" name="asunto" class="form__input" required />
+              <div class="form__field">
+                <div class="form__group">
+                  <label for="asunto" class="form__label">Asunto</label>
+                  <input type="text" id="asunto" name="asunto" class="form__input" required maxlength="150" />
+                </div>
+                <p class="form__error" id="asunto-error" aria-live="polite"></p>
               </div>
-              <div class="form__group">
-                <label for="mensaje" class="form__label">Mensaje</label>
-                <textarea id="mensaje" name="mensaje" class="form__input form__textarea" rows="6" required></textarea>
+              <div class="form__field">
+                <div class="form__group">
+                  <label for="mensaje" class="form__label">Mensaje</label>
+                  <textarea id="mensaje" name="mensaje" class="form__input form__textarea" rows="6" required maxlength="3000" aria-describedby="mensaje-contador"></textarea>
+                </div>
+                <p class="form__error" id="mensaje-error" aria-live="polite"></p>
+                <p class="form__counter" id="mensaje-contador"></p>
               </div>
               <div>
                 <button type="submit" class="btn" id="form-submit-btn">Enviar mensaje</button>
+                <p class="form__privacy">Guardo tu mensaje 12 meses solo para responderte.</p>
               </div>
-              <p class="form__aviso" id="form-aviso" role="status" aria-live="polite"></p>
+              <div class="form__aviso" id="form-aviso" role="status" aria-live="polite"></div>
+              <div id="form-correo" hidden></div>
               <noscript><p class="muted">El formulario necesita JavaScript. Puedes escribirme directamente a <a class="link" href="mailto:joanferrecontact@gmail.com">joanferrecontact@gmail.com</a>.</p></noscript>
             </form>
           </div>

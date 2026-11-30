@@ -26,7 +26,7 @@ Sistema visual actual: **«Marfil»** (minimalismo cálido). Está **aprobado** 
 | `video.html` | Área **Edición de vídeo**: introducción + estructura lista para piezas (hoy **sin piezas publicadas**, ver §13) |
 | `batoilogic.html` | Ficha del proyecto BatoiLOGIC (proyecto final del ciclo DAM) |
 | `about.html` | **Sobre mí**: cita propia, trayectoria detallada, formación |
-| `contact.html` | Contacto: correo, perfiles, formulario (Formspree) |
+| `contact.html` | Contacto: correo, perfiles, formulario (API propia, ver §7) |
 | `youtube.html` | **Solo redirige a la portada** (conserva la URL antigua). No tiene contenido |
 
 Git: el rediseño Marfil está en el commit `2f480e1`. Tras él hay cambios sin commitear (contenido, contacto, redirección). Consulta siempre `git status` antes de trabajar.
@@ -41,7 +41,7 @@ Git: el rediseño Marfil está en el commit `2f480e1`. Tras él hay cambios sin 
 4. **No presentar una revisión de código como prueba visual o de ejecución.** Distinguir siempre lo implementado de lo realmente comprobado.
 5. **No borrar recursos originales** (imágenes, CSS/JS antiguos, vídeos) sin su aprobación explícita.
 6. **No cambiar el stack** ni instalar dependencias sin permiso.
-7. No cambiar el destinatario del correo, el endpoint de Formspree ni los identificadores de servicios.
+7. No cambiar el destinatario del correo, la URL de la API del formulario ni los identificadores de servicios.
 8. Responde en español.
 9. **CV:** antes de sustituir `cv/joan-ferre-cv.pdf`, comprobar texto, aspecto y metadatos: sin teléfono, dirección postal ni fecha de nacimiento. El nombre del archivo no cambia (lo usan `about.html`, `contact.html` y la paleta en `marfil.js`).
 
@@ -119,7 +119,7 @@ Además, fuera de ese reemplazo:
 - Archivo `CNAME` en la raíz con el dominio (o configurarlo en GitHub → Settings → Pages, que lo crea) y DNS del proveedor apuntando a GitHub Pages.
 - Crear `robots.txt` con `Sitemap: https://DOMINIO/sitemap.xml` (hoy no existe a propósito: en una web de proyecto los buscadores no lo leen).
 - Google Search Console: añadir la propiedad del dominio y enviar de nuevo el sitemap.
-- Formspree: comprobar que el formulario admite el dominio nuevo, si tiene restricción de dominios.
+- API del formulario: solo acepta el `Origin` `https://joanferrevano.github.io` (CORS). Añadir el dominio nuevo en el servidor de la API; si no, el formulario dejará de enviar.
 - Actualizar la URL en este archivo y en `README.md` si aparece.
 
 `images/og.png` no contiene la URL: no hay que regenerarla.
@@ -265,14 +265,18 @@ Un solo archivo (IIFE, `'use strict'`, ES5 + un `async/await` en el formulario).
 2. **Año del pie:** rellena todos los `[data-year]` con el año actual.
 3. **Revelado al hacer scroll** (los `.stagger` y la cita van en el bloque 8): `IntersectionObserver` (umbral 0,12, margen inferior −8 %) sobre `.reveal`, que añade `.is-in` una sola vez. Si hay `prefers-reduced-motion` o no existe `IntersectionObserver`, marca todo como visible.
 4. **Vídeo bajo demanda:** para cada `a.video-facade[data-video-id]` válido (`/^[A-Za-z0-9_-]{6,20}$/`), añade `role="button"`; al hacer clic (o pulsar **Espacio**; **Enter** ya activa el enlace) sustituye la «fachada» por un `<iframe>` de `https://www.youtube-nocookie.com/embed/<ID>?autoplay=1&rel=0&playsinline=1`, con `title` (de `data-title`), `allow`, `allowFullscreen`, `referrerPolicy` y le da foco. El reproductor **no se carga hasta que el visitante lo pide**; sin JS, el enlace abre YouTube. No hay reproducción automática al cargar la página.
-5. **Formulario de contacto** (`#contact-form`, aviso en `#form-aviso`, botón `#form-submit-btn`): lógica heredada del diseño anterior, conservada:
-   - Honeypot `name="website"` (si viene relleno, simula éxito sin enviar).
-   - Bloqueo por ráfaga: 3 envíos en 2 min → bloqueo de 15 min. Cooldown de 90 s entre envíos. Botón deshabilitado 60 s tras un envío correcto. Estado en `localStorage` (`jfv_form_last`, `jfv_form_times`, `jfv_form_block`).
-   - Validación en cliente (campos obligatorios, formato de email, nombre ≥ 2, mensaje ≥ 10 caracteres).
-   - Envío por `fetch` (POST, `FormData`) al endpoint de Formspree `https://formspree.io/f/xvzyeobb` (**no cambiar**). Turnstile está desactivado (`TURNSTILE_ENABLED = false`).
+5. **Formulario de contacto** (`#contact-form`, aviso en `#form-aviso`, botón `#form-submit-btn`):
+   - Honeypots `name="website"` y `name="web"` (si alguno viene relleno, simula éxito sin enviar).
+   - Bloqueo por ráfaga: 3 envíos en 2 min → bloqueo de 15 min. Cooldown de 90 s entre envíos. Botón deshabilitado 60 s tras un envío correcto. Solo cuentan los envíos correctos. Estado en `localStorage` (`jfv_form_last`, `jfv_form_times`, `jfv_form_block`).
+   - Validación en cliente con los límites de la API: nombre 1–100, email ≤ 200, mensaje ≥ 10, como mucho 3 enlaces (`http://`, `https://`, `www.`). El asunto es obligatorio (≤ 150). Errores junto a cada campo (`#<campo>-error`) y contador `#mensaje-contador`.
+   - La API no tiene campo de asunto: se envía al principio del mensaje (`Asunto: …` + línea en blanco). Los 3000 caracteres y los 3 enlaces se cuentan sobre ese texto completo.
+   - API propia `https://joan-server.tail3972b3.ts.net/contacto` (**no cambiar**; sin claves). `GET /token` al cargar la página (tope 5 s) y `POST /mensaje` en JSON `{nombre, email, mensaje, token, web}` (tope 8 s). El token sirve para un mensaje, exige 3 s de antigüedad y caduca a las 24 h.
+   - Respuestas: 200/201 éxito; 400 `validacion` muestra `detalle` junto a `campo`; 429 y 413 muestran `detalle`; cualquier otra cosa (red, tiempo, CORS, 403, 5xx, sin token) muestra «Ahora mismo no puedo recibir mensajes por aquí…» con el correo y el botón de copiar, sin borrar lo escrito. No hay servicio de respaldo.
+   - La API solo acepta el `Origin` publicado: desde local (`file://` o `localhost`) siempre sale el aviso anterior.
+   - Bajo el botón: «Guardo tu mensaje 12 meses solo para responderte.»
    - Los avisos usan **clases** (`is-error`/`is-warn`/`is-ok`), no colores en línea.
    - El `<form>` no tiene atributo `action`: sin JS no se puede enviar (hay un `<noscript>` con el correo directo).
-   - **Nunca envíes el formulario real para probar.**
+   - **No envíes mensajes reales para probar** (cada uno avisa al móvil de Joan; límite de 3 cada 10 min por IP): simula `fetch`.
 
 6. **Tema claro/oscuro:** inserta `.theme-toggle` en `.site-header__inner`. Sin elección guardada sigue a `prefers-color-scheme`; la elección se guarda en `localStorage` (`jfv_theme`) solo si difiere del sistema. Actualiza `theme-color` y funde con View Transitions (salvo movimiento reducido o sin soporte).
 7. **Copiar correo:** envuelve cada `.site-footer__mail` / `.contact-mail` en `.mail-copy` y añade `.copy-btn` (estados `idle`/`ok`/`error` y aviso para lectores de pantalla).
@@ -399,7 +403,7 @@ Añade un `<li class="row">` dentro del `<ul class="rows">` del grupo adecuado, 
 - Si es una función nueva en JS, añade un bloque numerado dentro de la IIFE de `marfil.js` y garantiza que sin JS el contenido siga visible.
 
 ### Cuidar el formulario
-No cambies endpoint, destinatario, IDs de campos (`nombre`, `email`, `asunto`, `mensaje`, `website`), ni los IDs `contact-form`, `form-aviso`, `form-submit-btn` sin actualizar `marfil.js` a la vez.
+No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `email`, `asunto`, `mensaje`, `website`, `web`), ni los IDs `contact-form`, `form-aviso`, `form-submit-btn`, `form-correo`, `mensaje-contador` y `<campo>-error` sin actualizar `marfil.js` a la vez.
 
 ---
 

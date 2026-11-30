@@ -390,6 +390,12 @@ p  { max-width: var(--w-text); text-wrap: pretty; }
 }
 .form__group:focus-within::after { transform: scaleX(1); }
 .form__input[aria-invalid="true"] { border-color: var(--error); }
+/* error y contador van fuera de .form__group para no mover el trazo del foco */
+.form__error { font-size: var(--fs-small); color: var(--error); }
+.form__error:not(:empty), .form__counter { margin-top: var(--s-2); }
+.form__counter, .form__privacy { font-size: var(--fs-meta); color: var(--stone); }
+.form__counter.is-over { color: var(--error); }
+.form__privacy { margin-top: var(--s-3); }
 .form__aviso { min-height: 1.5em; font-size: var(--fs-small); }
 .form__aviso.is-error { color: var(--error); }
 .form__aviso.is-warn  { color: var(--clay-deep); }
