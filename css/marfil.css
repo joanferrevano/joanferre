@@ -737,6 +737,10 @@ p  { max-width: var(--w-text); text-wrap: pretty; }
 /* durante el cambio, que ningún color se anime por su cuenta */
 .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
+/* Clics seguidos: que no se seleccionen (con multiply, la selección se veía
+   como un rectángulo rojo sobre el despiece) */
+.theme-toggle, .palette-toggle, .despiece { -webkit-user-select: none; user-select: none; }
+
 /* ── Copiar correo ───────────────────────────────────────────── */
 .mail-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .copy-btn {

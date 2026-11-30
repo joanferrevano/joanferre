@@ -414,6 +414,9 @@
   var root = document.documentElement;
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var themeBtn = null;
+  var themeTarget = null;       /* tema pedido y aún sin aplicar */
+  var themeTransition = null;   /* fundido en marcha */
+  var themeFrame = 0;
 
   function storedTheme() {
     try {
@@ -435,15 +438,25 @@
 
   function applyStoredTheme() {
     var t = storedTheme();
+    themeTarget = null;
     if (t) root.setAttribute('data-theme', t);
     else root.removeAttribute('data-theme');
     syncTheme();
   }
 
   function toggleTheme() {
-    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    /* con clics seguidos se alterna sobre lo pedido, aunque no se vea aún */
+    var next = (themeTarget || currentTheme()) === 'dark' ? 'light' : 'dark';
+    themeTarget = next;
+
+    function settle() {
+      window.cancelAnimationFrame(themeFrame);
+      themeFrame = window.requestAnimationFrame(function () { root.classList.remove('theme-switching'); });
+    }
 
     function apply() {
+      if (next !== themeTarget) return;   /* ya hay un clic posterior */
+      themeTarget = null;
       root.classList.add('theme-switching');
       /* Si coincide con el sistema no se guarda nada: se vuelve a seguirlo */
       if (next === systemTheme()) {
@@ -454,14 +467,22 @@
         try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       }
       syncTheme();   /* fuerza el recálculo de estilos antes de quitar la clase */
-      requestAnimationFrame(function () { root.classList.remove('theme-switching'); });
+      settle();
     }
 
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(apply);
-    else apply();
+    if (!document.startViewTransition || calm) { apply(); return; }
+    if (themeTransition && themeTransition.skipTransition) themeTransition.skipTransition();
+    var transition = themeTransition = document.startViewTransition(apply);
+    var done = function () {
+      if (themeTransition !== transition) return;
+      themeTransition = null;
+      settle();
+    };
+    /* al saltarse un fundido, «ready» se rechaza: no es un error */
+    if (transition.ready) transition.ready.catch(function () {});
+    if (transition.finished) transition.finished.then(done, done);
   }
-
   var headerInner = document.querySelector('.site-header__inner');
   if (headerInner) {
     themeBtn = document.createElement('button');
@@ -473,6 +494,20 @@
       '<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
       '<path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>';
     themeBtn.addEventListener('click', toggleTheme);
+    /* durante el fundido los clics llegan a <html> y no al botón: se recogen
+       aquí por su posición, para que no se pierda ninguno */
+    var overThemeBtn = function (e) {
+      var box = themeBtn.getBoundingClientRect();
+      return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+    };
+    document.addEventListener('click', function (e) {
+      if (e.target === root && overThemeBtn(e)) toggleTheme();
+    });
+    /* el doble o triple clic en el botón no selecciona nada, tampoco cuando
+       llega a <html> */
+    document.addEventListener('mousedown', function (e) {
+      if ((e.target === root || e.detail > 1) && overThemeBtn(e)) e.preventDefault();
+    });
     headerInner.appendChild(themeBtn);
   }
 
@@ -1043,7 +1078,9 @@
     var despieceHead = despiece.closest('section');
     var despieceWrap = despieceHead.querySelector('.wrap');
     var despieceDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    var despieceVideos = {};   /* uno por tema: «claro» y «oscuro» */
+    var despieceItem = null;    /* el único vídeo en la página, el del tema activo */
+    var despieceFailed = {};    /* temas cuyo vídeo no se puede reproducir */
+    var despieceTimer = 0;      /* carga pendiente tras un cambio de tema */
     var despieceTheme = null;
     var despieceStarted = false;
     var despieceQueued = false;
@@ -1083,7 +1120,7 @@
 
     var despieceSeek = function () {
       despieceQueued = false;
-      var item = despieceVideos[despieceTheme];
+      var item = despieceItem;
       /* si aún está buscando, el evento «seeked» vuelve a llamar */
       if (!item || !item.ready || item.video.seeking) return;
       var video = item.video;
@@ -1104,29 +1141,45 @@
     };
 
     /* iOS no carga fotogramas hasta que se reproduce: se arranca y se para */
-    var despieceWake = function (video) {
+    var despieceWake = function (item) {
+      var video = item.video;
       var started = video.play();
       if (started) started.then(function () {
+        if (item !== despieceItem) return;
         video.pause();
         if (video.duration) video.currentTime = despieceTime(video);
       }, function () {});
     };
 
-    /* si no se puede reproducir, queda la imagen y no se fija nada */
-    var despieceFail = function (theme) {
-      var item = despieceVideos[theme];
-      if (item.failed) return;
-      item.failed = true;
-      item.ready = false;
+    /* quita el vídeo y anula lo que tuviera pendiente (descarga incluida) */
+    var despieceDrop = function () {
+      window.clearTimeout(despieceTimer);
+      var item = despieceItem;
+      if (!item) return;
+      despieceItem = null;   /* sus eventos pendientes ya no cuentan */
+      item.video.pause();
       despiece.removeChild(item.video);
-      if (theme !== despieceTheme) return;
+      while (item.video.firstChild) item.video.removeChild(item.video.firstChild);
+      item.video.load();
+    };
+
+    /* si no se puede reproducir, queda la imagen y no se fija nada */
+    var despieceUnstick = function () {
       despiece.style.removeProperty('--p');
       despieceHead.classList.remove('is-scrubbing');
     };
 
+    var despieceFail = function (item) {
+      if (item !== despieceItem) return;
+      despieceFailed[item.theme] = true;
+      despieceDrop();
+      despieceUnstick();
+    };
+
     var despieceLoad = function (theme) {
       var video = document.createElement('video');
-      var item = despieceVideos[theme] = { video: video, ready: false };
+      var item = despieceItem = { video: video, theme: theme, ready: false, retried: false };
+      var fail = function () { despieceFail(item); };
       video.className = 'despiece__' + theme;
       video.muted = true;
       video.setAttribute('muted', '');
@@ -1142,47 +1195,38 @@
         source.type = format[1];
         video.appendChild(source);
       });
-      video.lastChild.addEventListener('error', function () { despieceFail(theme); });
-      video.addEventListener('error', function () { despieceFail(theme); });
-      video.addEventListener('loadeddata', function () { video.currentTime = despieceTime(video); });
+      video.lastChild.addEventListener('error', fail);
+      video.addEventListener('error', fail);
+      video.addEventListener('loadeddata', function () {
+        if (item === despieceItem) video.currentTime = despieceTime(video);
+      });
       video.addEventListener('seeked', function () {
+        if (item !== despieceItem) return;
         item.ready = true;
         video.classList.add('is-ready');
         despieceQueue();
       });
       despiece.appendChild(video);
-      despieceWake(video);
+      despieceWake(item);
     };
 
-    /* Muestra la versión del tema activo en el mismo punto del despiece.
-       El CSS ya oculta la otra; solo se descarga la que se va a ver. */
+    /* Muestra la versión del tema activo en el mismo punto del despiece. Cada
+       cambio anula el anterior: solo se carga el vídeo del último. */
     var despieceShowTheme = function () {
       var theme = despieceCurrentTheme();
       if (theme === despieceTheme) return;
       var first = despieceTheme === null;
       despieceTheme = theme;
       if (!despieceStarted) return;
-      var item = despieceVideos[theme];
-      if (item && item.failed) {
-        despiece.style.removeProperty('--p');
-        despieceHead.classList.remove('is-scrubbing');
-        return;
-      }
+      despieceDrop();
+      if (despieceFailed[theme]) { despieceUnstick(); return; }
       despieceHead.classList.add('is-scrubbing');
-      if (!first) {
-        /* mientras llega el fotograma, la imagen más parecida */
-        despiece.querySelector('.despiece__' + theme + ' img').src =
-          despieceFile(theme) + (despieceShown > 0.5 ? '-final.webp' : '-inicio.webp');
-      }
-      if (!item) {
-        despieceLoad(theme);
-      } else if (item.video.readyState) {
-        item.ready = false;
-        item.video.classList.remove('is-ready');
-        item.video.currentTime = despieceTime(item.video);
-      }
+      if (first) { despieceLoad(theme); return; }
+      /* mientras llega el vídeo, la imagen más parecida */
+      despiece.querySelector('.despiece__' + theme + ' img').src =
+        despieceFile(theme) + (despieceShown > 0.5 ? '-final.webp' : '-inicio.webp');
+      despieceTimer = window.setTimeout(function () { despieceLoad(theme); }, 200);
     };
-
     if (window.MutationObserver) {
       new MutationObserver(despieceShowTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
@@ -1202,10 +1246,10 @@
 
     window.addEventListener('scroll', function () {
       /* un segundo intento si el navegador no quiso cargar sin gesto */
-      var item = despieceVideos[despieceTheme];
-      if (item && !item.ready && !item.retried && !item.failed && item.video.paused) {
+      var item = despieceItem;
+      if (item && !item.ready && !item.retried && item.video.paused) {
         item.retried = true;
-        despieceWake(item.video);
+        despieceWake(item);
       }
       despieceQueue();
     }, { passive: true });
