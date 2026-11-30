@@ -31,8 +31,8 @@ Abre `index.html` directamente en el navegador (no hace falta servidor). `previe
 
 ## Añadir una pieza de vídeo
 
-En `video.html` hay una plantilla comentada (`<!-- PIEZAS ... -->`). Al tener enlace y datos reales:
-1. Sube el vídeo a YouTube (en oculto) y copia su ID.
-2. Descomenta la sección y rellena ID, título, contexto, «Mi trabajo» y, solo si están confirmadas, «Herramientas».
+En `video.html`, copia el `<article class="piece">` existente. Con enlace y datos reales:
+1. Pon el enlace del vídeo (YouTube o TikTok) en el `href` de `.video-facade`.
+2. Rellena título, póster (WebP en `images/piezas/`), contexto, «Mi papel» y, solo si están confirmadas, «Herramientas».
 3. Formato: `piece--h` (horizontal, 16:9) o `piece--v` (vertical, 9:16); para otra proporción, `style="--ratio: 4 / 5"` en `.piece__stage`. El vídeo no se recorta.
-4. El reproductor (`youtube-nocookie.com`) solo se carga al pulsar; sin JS el enlace abre YouTube.
+4. El reproductor solo se carga al pulsar; sin JS la portada es un enlace al vídeo.

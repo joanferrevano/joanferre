@@ -4,3 +4,6 @@
 preview-dev/
 # Capturas de revisión local
 .review/
+# Pósters originales: en la web se usa la versión WebP
+images/piezas/*.png
+images/profile.png

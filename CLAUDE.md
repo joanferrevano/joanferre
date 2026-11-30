@@ -23,7 +23,7 @@ Sistema visual actual: **«Marfil»** (minimalismo cálido). Está **aprobado** 
 |---|---|
 | `index.html` | Portada: presentación, acceso a las dos áreas, proyecto destacado, una línea de contexto profesional, contacto |
 | `dev.html` | Área **Programación**: proyecto principal, otros proyectos, stack, experiencia (resumen) |
-| `video.html` | Área **Edición de vídeo**: introducción + estructura lista para piezas (hoy **sin piezas publicadas**, ver §13) |
+| `video.html` | Área **Edición de vídeo**: introducción + piezas de vídeo (hoy una: «Último día en Múnich», ver §13) |
 | `batoilogic.html` | Ficha del proyecto BatoiLOGIC (proyecto final del ciclo DAM) |
 | `about.html` | **Sobre mí**: cita propia, trayectoria detallada, formación |
 | `contact.html` | Contacto: correo, perfiles, formulario (API propia, ver §7) |
@@ -49,6 +49,7 @@ Reglas de contenido ya decididas (aplican a cualquier cambio):
 
 - Enlaces personales y de contacto públicos **solo**: correo, LinkedIn y GitHub. No añadir otras redes sociales ni promocionar canales personales. Siguen permitidos los enlaces técnicos de proyectos (repositorios, organizaciones de GitHub de un proyecto, GitBook, demos).
 - YouTube solo puede aparecer como **alojamiento técnico** de un edit incrustado, nunca como promoción de un canal.
+- **Excepción acordada para TikTok:** solo para ver la pieza «Último día en Múnich» (reproductor y enlace «Ver en TikTok» a ese vídeo). No enlazar el perfil ni usarlo en otro sitio.
 - Nombre público de la empresa actual: **«Ondulados del Papel»** (no «de Papel»). No publicar duraciones calculadas («2 meses»); usar periodos con fechas confirmadas.
 - No atribuir a Joan en solitario lo hecho en equipo. No decir que un repositorio está actualizado o revisado.
 - No dar a entender que lo estudiado en el ciclo es dominio profesional avanzado.
@@ -73,13 +74,14 @@ joanferre/
 ├── images/
 │   ├── og.png                    Imagen al compartir, 1200×630 (estilo Marfil)
 │   ├── favicon/                  ico, 16, 32, apple-touch-icon, android-chrome 192/512
-│   └── profile.jpg               0 bytes (vacío), no se usa en ninguna página
+│   ├── piezas/                   Pósters de vídeo en WebP (los PNG originales, IGNORADOS por git)
+│   └── profile.webp              Foto de Joan (Sobre mí y datos estructurados); profile.png, IGNORADO por git
 ├── banner_linkedin/banner_linkedin_joan_v5.html   Generador de banner (1584×396), independiente
 ├── preview-dev/                  Muestras de desarrollo (IGNORADA por git; ver §14)
 ├── .review/                      Capturas de revisión local (IGNORADA por git)
 ├── README.md                     Resumen y cómo añadir una pieza de vídeo
 ├── CLAUDE.md                     Este archivo
-└── .gitignore                    .claude, preview-dev/, .review/
+└── .gitignore                    .claude, preview-dev/, .review/, images/piezas/*.png, images/profile.png
 ```
 
 Tamaños aproximados: `marfil.css` 730 líneas, `marfil.js` 710, páginas entre 140 y 260 líneas.
@@ -100,7 +102,7 @@ La URL base `https://joanferrevano.github.io/joanferre/` está escrita **solo** 
 | Archivo | Etiquetas |
 |---|---|
 | `index.html`, `dev.html`, `video.html`, `about.html`, `contact.html`, `batoilogic.html` | `<link rel="canonical">`, `og:url`, `og:image` |
-| `index.html` | `url` de los datos estructurados `Person` (JSON-LD) |
+| `index.html` | `url` e `image` de los datos estructurados `Person` (JSON-LD) |
 | `404.html` | todos sus `href` y `src` internos (se sirve desde cualquier ruta, no puede usar rutas relativas) |
 | `sitemap.xml` | los `<loc>` |
 
@@ -156,8 +158,8 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 
 - **`index.html`:** `.hero` (H1 `.hero__title` «Joan Ferre.» con el punto en `.dot`; `.hero__grid` con la línea «Programador y editor de vídeo.» y, a la derecha, la frase «Cuento historias reales. También las programo.» + localidad) → `.areas` con dos `.area` (Programación, Edición de vídeo) → `.feature` con BatoiLOGIC (resumen) → `.context` (una línea de experiencia actual y la anterior, con enlace a Sobre mí) → footer de contacto. Un comentario HTML marca dónde añadir un segundo destacado cuando haya una pieza de edición real.
 - **`dev.html`:** `.page-head` (H1 «Programación») → `.feature` «Proyecto principal» (BatoiLOGIC, enlaces a ficha, memoria GitBook y organización GitHub) → «Otros proyectos» en dos `.group` de `.rows` («Herramientas y aplicaciones»; «Videojuegos y realidad virtual») → `dl.stack` (Lenguajes · Frameworks y plataformas · Datos y despliegue) → «Experiencia» (resumen de 2 filas con enlace a Sobre mí) → puente `.areas` hacia Edición.
-- **`video.html`:** `.page-head` (H1 «Edición de vídeo») → un bloque «¿Tienes un proyecto de vídeo?» con botón a `contact.html` → puente `.areas` hacia Programación. **La sección de piezas está comentada** (plantilla completa con el componente `.piece`, lista para descomentar). No hay ningún vídeo publicado.
-- **`about.html`:** `.page-head` (H1 «Joan Ferre Vañó») → cita propia (`.quote`) → «Trayectoria» (2 `.row--3`: empresa actual y prácticas anteriores, con datos y funciones) → «Formación» (ciclo superior con detalle y proyecto final enlazado; bachillerato como `.row--minor`; inglés) → `.areas` hacia las dos áreas. **No hay foto** todavía.
+- **`video.html`:** `.page-head` (H1 «Edición de vídeo») → piezas (`.pieces`, hoy una vertical alojada en TikTok) → un bloque «¿Tienes un proyecto de vídeo?» con botón a `contact.html` → puente `.areas` hacia Programación.
+- **`about.html`:** `.page-head.page-head--photo` (H1 «Joan Ferre Vañó» y foto a la derecha; debajo en ≤960) → cita propia (`.quote`) → «Trayectoria» (2 `.row--3`: empresa actual y prácticas anteriores, con datos y funciones) → «Formación» (ciclo superior con detalle y proyecto final enlazado; bachillerato como `.row--minor`; inglés) → `.areas` hacia las dos áreas.
 - **`batoilogic.html`:** breadcrumb «Programación / Proyecto» → `dl.facts` → botones (memoria, GitHub) → «El proyecto» (`.split`) → «Aplicaciones» (5 `.row--3`) → «Tecnología» (`dl.facts`, 9 elementos) → «Mi contribución» (5 `.row--3` con `.row__wide`) → `.areas` hacia Programación y Edición.
 - **`contact.html`:** `.page-head` → `.contact-grid` con `.contact-grid__info` (correo, perfiles profesionales GitHub/LinkedIn) y `.contact-grid__form` (formulario). Sin bloque de «otras redes».
 - **`youtube.html`:** documento mínimo con `<meta http-equiv="refresh" content="0; url=index.html">`, `location.replace('index.html')` y un enlace de respaldo «Ir a la portada». Enlaza `css/marfil.css` por estética. Su contenido antiguo vive solo en el historial de git.
@@ -264,7 +266,7 @@ Un solo archivo (IIFE, `'use strict'`, ES5 + un `async/await` en el formulario).
 1. **Señal de carga:** `document.documentElement.setAttribute('data-ready','1')` al empezar.
 2. **Año del pie:** rellena todos los `[data-year]` con el año actual.
 3. **Revelado al hacer scroll** (los `.stagger` y la cita van en el bloque 8): `IntersectionObserver` (umbral 0,12, margen inferior −8 %) sobre `.reveal`, que añade `.is-in` una sola vez. Si hay `prefers-reduced-motion` o no existe `IntersectionObserver`, marca todo como visible.
-4. **Vídeo bajo demanda:** para cada `a.video-facade[data-video-id]` válido (`/^[A-Za-z0-9_-]{6,20}$/`), añade `role="button"`; al hacer clic (o pulsar **Espacio**; **Enter** ya activa el enlace) sustituye la «fachada» por un `<iframe>` de `https://www.youtube-nocookie.com/embed/<ID>?autoplay=1&rel=0&playsinline=1`, con `title` (de `data-title`), `allow`, `allowFullscreen`, `referrerPolicy` y le da foco. El reproductor **no se carga hasta que el visitante lo pide**; sin JS, el enlace abre YouTube. No hay reproducción automática al cargar la página.
+4. **Vídeo bajo demanda:** para cada `a.video-facade[href]` cuyo enlace sea un vídeo de TikTok (`tiktok.com/@usuario/video/ID`) o de YouTube (`watch?v=ID`, `youtu.be/ID`, `shorts/ID`), añade `role="button"`; al hacer clic (o pulsar **Espacio**; **Enter** ya activa el enlace) sustituye la «fachada» por un `<iframe>` (`tiktok.com/player/v1/<ID>` o `youtube-nocookie.com/embed/<ID>`), con `title` (de `data-title`), `allow`, `allowFullscreen`, `referrerPolicy` y le da foco. Dentro de `.piece` añade además `.piece__link` («Ver en …») y `.piece__note` («Al reproducir se carga …, que puede usar cookies.»). **No se pide nada a la plataforma hasta que el visitante lo pide** (sin scripts externos); sin JS, la fachada es un enlace al vídeo.
 5. **Formulario de contacto** (`#contact-form`, aviso en `#form-aviso`, botón `#form-submit-btn`):
    - Honeypots `name="website"` y `name="web"` (si alguno viene relleno, simula éxito sin enviar).
    - Bloqueo por ráfaga: 3 envíos en 2 min → bloqueo de 15 min. Cooldown de 90 s entre envíos. Botón deshabilitado 60 s tras un envío correcto. Solo cuentan los envíos correctos. Estado en `localStorage` (`jfv_form_last`, `jfv_form_times`, `jfv_form_block`).
@@ -300,7 +302,7 @@ Cada página incluye un `<script>` en el `<head>` que añade la clase `js` a `<h
 
 ### Estadísticas (GoatCounter)
 
-Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 6 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de `marfil.js`. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página.
+Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 6 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de `marfil.js`. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página. La línea final del pie dice «Estadísticas sin cookies.» (las 6 páginas y `404.html`): si cambian las estadísticas, revisa que siga siendo cierto.
 
 ### Lo que NO hay
 
@@ -340,11 +342,12 @@ Decisiones deducibles del código y acordadas con Joan:
 |---|---|
 | `fonts/*.woff2` (4) + `OFL-*.txt` | En uso (Bricolage e Inter; licencias incluidas) |
 | `images/favicon/*` | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png` enlazados en el `<head>`; los `android-chrome-*` no se referencian |
-| `images/profile.jpg` | **0 bytes**, sin uso. Pendiente la foto de Joan (prevista solo en Sobre mí, en su proporción natural, sin recorte agresivo) |
-| Vídeos | Ninguno en el repositorio. Los edits se alojarían en YouTube (en oculto) y se incrustarían |
+| `images/profile.webp` | Foto de Joan (800×800, sin EXIF/GPS). Visible solo en Sobre mí, sin recorte; también es el `image` del JSON-LD. Al sustituirla, convertir a WebP (máx. ~150 KB) y comprobar que no lleve metadatos; el PNG queda fuera de git |
+| Vídeos | Ninguno en el repositorio. Se incrustan desde fuera (hoy TikTok; previsto pasar a YouTube) |
+| `images/piezas/munich.webp` | Póster vertical (810×1440) de «Último día en Múnich», hecho por Joan |
 | `banner_linkedin/…v5.html` | Página independiente (no enlazada) para exportar un banner PNG de 1584×396 |
 
-El sitio no usa imágenes de stock. No hay imágenes en las páginas activas salvo los favicons.
+El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, la foto de Joan y los pósters de las piezas.
 
 ---
 
@@ -378,13 +381,21 @@ El sitio no usa imágenes de stock. No hay imágenes en las páginas activas sal
 Añade un `<li class="row">` dentro del `<ul class="rows">` del grupo adecuado, con: `<h4 class="row__name">`, `<p class="row__desc">`, `<span class="row__tech">` y `<a class="row__link link" … aria-label="X en GitHub">GitHub ↗</a>`. Antes de escribir la descripción, **revisa el repositorio real** (README, manifiestos, código) y no copies afirmaciones promocionales. No añadas contadores de proyectos. Solo crea una ficha propia (como `batoilogic.html`) si hay contenido real suficiente.
 
 ### Añadir una pieza de vídeo (`video.html`)
-1. Descomenta la sección «PIEZAS» (plantilla en el propio archivo) y rellena: ID de YouTube, título, contexto, «Mi trabajo» y, **solo si están confirmadas**, «Herramientas».
+1. Copia el `<article class="piece">` existente dentro de `.pieces` y rellena: enlace del vídeo, título (también en `data-title` y en el texto `.sr-only`), póster, contexto, «Mi papel» y, **solo si están confirmadas**, «Herramientas».
 2. Formato: `piece--h` (horizontal, por defecto 16:9) o `piece--v` (vertical, 9:16). Otra proporción: `style="--ratio: 4 / 5"` en `.piece__stage`. El vídeo **no se recorta** (el escenario adopta su proporción; el póster usa `object-fit: contain`).
-3. La fachada es un `<a class="video-facade" href="https://www.youtube.com/watch?v=ID" data-video-id="ID" data-title="…">`. No añadas `autoplay` ni cargues el reproductor al abrir la página.
-4. Si hay póster, que sea un fotograma elegido por Joan; nunca stock ni miniaturas antiguas sin su aprobación.
-5. No publiques tarjetas vacías ni «próximamente». Cuando exista la primera pieza, valora un segundo destacado en la portada (hay un comentario que marca el sitio).
+3. La fachada es un `<a class="video-facade" href="URL del vídeo" data-title="…">`: la plataforma sale del `href` (§7). No cargues el reproductor al abrir la página. El enlace «Ver en…» y el aviso de cookies los crea `marfil.js`: no los escribas en el HTML.
+4. El póster lo elige o lo hace Joan (nunca stock ni miniaturas antiguas sin su aprobación). Va en `images/piezas/` como WebP optimizado; el PNG original queda fuera de git.
+5. No publiques tarjetas vacías ni «próximamente». El destacado de la portada se deja para cuando haya más piezas (decisión de Joan; hay un comentario que marca el sitio).
 6. **Antes de publicar vídeos reales hay que revisar** qué muestra el reproductor de un tercero (por ejemplo el nombre del canal que lo aloja): no se puede prometer que oculte la identidad del canal. Y comprobar que la música no provoque bloqueos en la versión incrustada.
 7. El vídeo largo de prueba **no** es una pieza terminada: no incorporarlo hasta que Joan lo confirme.
+
+### Pasar «Último día en Múnich» de TikTok a YouTube
+Tres cambios en su `<article>` de `video.html`; el reproductor, el enlace «Ver en…» y el aviso de cookies se actualizan solos:
+1. **Enlace:** `href` de `.video-facade` → `https://www.youtube.com/watch?v=ID` (`v=` debe ser el primer parámetro).
+2. **Orientación:** `piece--v` → `piece--h`.
+3. **Póster:** `src` de la imagen → un WebP horizontal 16:9 (ajusta también `width` y `height`).
+
+Después, retira la excepción de TikTok de §2 y actualiza §1, §5, §10 y §15. La descripción SEO no menciona TikTok.
 
 ### Añadir una página o sección
 - Copia el esqueleto de una página existente (cabecera, `skip-link`, `main#contenido`, pie), actualiza `<title>`, `description`, `aria-current` y la navegación **en todas las páginas**.
@@ -424,10 +435,12 @@ No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `emai
 - Formación: Técnico Superior en DAM (CIPFP Batoi, septiembre de 2023 – junio de 2026) con proyecto final BatoiLOGIC; Bachillerato Científico (IES Manuel Broseta, septiembre de 2021 – mayo de 2023); inglés B1 de Cambridge (tal como estaba en la versión anterior).
 - Proyecto principal: BatoiLOGIC. Otros 10 proyectos listados en `dev.html` (Cortador de Silencios, Pausa, Organizador de Fotos y su versión App, Descargar Música de YouTube, Chat PSP, Cubatis, Planetas en VR, CluckRun, Indiana Jones Juego). Pausa y Cubatis se redactaron tras revisar sus repositorios públicos, sin atribuir contribución individual. Macro Tracker se retiró a petición de Joan.
 - Cortador de Silencios se describe sin afirmar uso diario ni ahorro de horas, hasta que Joan confirme su uso actual.
+- Foto de perfil en Sobre mí.
+- Edición, primera pieza: «Último día en Múnich» (TikTok, vídeo horizontal mostrado en el reproductor vertical), con contexto, «Mi papel» y herramientas (CapCut, móvil) dados por Joan.
 
 **Pendiente (no publicar hasta que Joan lo aporte):**
-- Foto de perfil (`images/profile.jpg` está vacío).
-- Edits de Alemania (existen; faltan enlaces, formato real, títulos, contexto, su trabajo y herramientas). Sin ellos, Edición no tiene piezas.
+- Resto de edits de Alemania (faltan enlaces y datos) y subida a YouTube de la primera pieza.
+- Segundo destacado en la portada: cuando haya más piezas.
 - Selección final y datos de contribución de algunos proyectos (en especial los de equipo); posibles demos y capturas.
 - Versión en inglés (otra fase).
 
