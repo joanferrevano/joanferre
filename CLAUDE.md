@@ -1,6 +1,6 @@
 # CLAUDE.md — Portfolio de Joan Ferre Vañó
 
-Memoria del proyecto para futuras sesiones de Claude Code. Describe lo que **existe de verdad** en el repositorio (revisado el 24-11-2026). Si el código cambia, actualiza este archivo.
+Memoria del proyecto para futuras sesiones de Claude Code. Describe lo que **existe de verdad** en el repositorio (revisado el 30-11-2026). Si el código cambia, actualiza este archivo.
 
 > Aviso: este repositorio se sirve como sitio estático (ver «Hosting»), así que los archivos de la raíz pueden ser accesibles públicamente, igual que `README.md`. Por eso este documento no incluye datos privados ni internos. No añadas nada sensible aquí.
 
@@ -27,6 +27,8 @@ Sistema visual actual: **«Marfil»** (minimalismo cálido). Está **aprobado** 
 | `batoilogic.html` | Ficha del proyecto BatoiLOGIC (proyecto final del ciclo DAM) |
 | `about.html` | **Sobre mí**: cita propia, trayectoria detallada, formación |
 | `contact.html` | Contacto: correo, perfiles, formulario (API propia, ver §7) |
+| `ahora.html` | **Ahora**: qué está haciendo Joan este mes, con fecha de actualización (ver §13). Solo en el pie y la paleta |
+| `equipo.html` | **Mi equipo**: grabación, edición, programación, servidor casero y próximas compras. En el pie, la paleta y Sobre mí |
 | `youtube.html` | **Solo redirige a la portada** (conserva la URL antigua). No tiene contenido |
 
 Git: el rediseño Marfil está en el commit `2f480e1`. Tras él hay cambios sin commitear (contenido, contacto, redirección). Consulta siempre `git status` antes de trabajar.
@@ -62,6 +64,7 @@ Reglas de contenido ya decididas (aplican a cualquier cambio):
 ```
 joanferre/
 ├── index.html · dev.html · video.html · about.html · contact.html · batoilogic.html
+├── ahora.html · equipo.html
 ├── youtube.html                  Redirección a index.html (meta refresh + JS, noindex)
 ├── 404.html                      Página de error (noindex; TODAS sus URL son completas)
 ├── css/
@@ -69,7 +72,7 @@ joanferre/
 ├── js/
 │   └── marfil.js                 ÚNICO script
 ├── fonts/                        Bricolage Grotesque e Inter (woff2) + licencias OFL
-├── sitemap.xml                   Las 6 páginas activas (sin youtube.html)
+├── sitemap.xml                   Las 8 páginas activas (sin youtube.html)
 ├── cv/joan-ferre-cv.pdf          CV enlazado desde Sobre mí, Contacto y la paleta
 ├── images/
 │   ├── og.png                    Imagen al compartir, 1200×630 (estilo Marfil)
@@ -101,7 +104,7 @@ La URL base `https://joanferrevano.github.io/joanferre/` está escrita **solo** 
 
 | Archivo | Etiquetas |
 |---|---|
-| `index.html`, `dev.html`, `video.html`, `about.html`, `contact.html`, `batoilogic.html` | `<link rel="canonical">`, `og:url`, `og:image` |
+| `index.html`, `dev.html`, `video.html`, `about.html`, `contact.html`, `batoilogic.html`, `ahora.html`, `equipo.html` | `<link rel="canonical">`, `og:url`, `og:image` |
 | `index.html` | `url` e `image` de los datos estructurados `Person` (JSON-LD) |
 | `404.html` | todos sus `href` y `src` internos (se sirve desde cualquier ruta, no puede usar rutas relativas) |
 | `sitemap.xml` | los `<loc>` |
@@ -143,7 +146,7 @@ Además, fuera de ese reemplazo:
 
 ## 5. HTML
 
-### Esqueleto común (las 6 páginas activas)
+### Esqueleto común (las 8 páginas activas)
 
 1. `<head>`: `charset`, `viewport`, `<title>`, `meta description`, `canonical`, etiquetas Open Graph y `twitter:card` (URLs absolutas, ver §4; `index.html` lleva además el JSON-LD `Person`), `theme-color #FAF7F2`, favicons (ico, 32, 16, apple-touch), `<link rel="preload">` de `fonts/bricolage-latin.woff2`, `<link rel="stylesheet" href="css/marfil.css">` y un `<script>` inline que añade la clase `js` a `<html>` (ver §7).
 2. `<a class="skip-link" href="#contenido">` (enlace de salto).
@@ -152,7 +155,7 @@ Además, fuera de ese reemplazo:
 5. `<footer class="site-footer">`: bloque de contacto («¿Tienes algo en mente?», correo, GitHub, LinkedIn, enlace al formulario) y pie con copyright (`<span data-year>`) y navegación secundaria. En `contact.html` el pie es mínimo (sin el bloque de contacto, con unos pocos `style` inline).
 6. `<script src="js/marfil.js"></script>` al final del `<body>`.
 
-La cabecera y el pie están **duplicados a mano** en cada página (no hay plantillas). Cualquier cambio de navegación o contacto se hace en las 6 páginas (y mantén `aria-current` correcto).
+La cabecera y el pie están **duplicados a mano** en cada página (no hay plantillas). Cualquier cambio de navegación o contacto se hace en las 8 páginas (y mantén `aria-current` correcto).
 
 ### Contenido por página
 
@@ -162,6 +165,8 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 - **`about.html`:** `.page-head.page-head--photo` (H1 «Joan Ferre Vañó» y foto a la derecha; debajo en ≤960) → cita propia (`.quote`) → «Trayectoria» (2 `.row--3`: empresa actual y prácticas anteriores, con datos y funciones) → «Formación» (ciclo superior con detalle y proyecto final enlazado; bachillerato como `.row--minor`; inglés) → `.areas` hacia las dos áreas.
 - **`batoilogic.html`:** breadcrumb «Programación / Proyecto» → `dl.facts` → botones (memoria, GitHub) → «El proyecto» (`.split`) → «Aplicaciones» (5 `.row--3`) → «Tecnología» (`dl.facts`, 9 elementos) → «Mi contribución» (5 `.row--3` con `.row__wide`) → `.areas` hacia Programación y Edición.
 - **`contact.html`:** `.page-head` → `.contact-grid` con `.contact-grid__info` (correo, perfiles profesionales GitHub/LinkedIn) y `.contact-grid__form` (formulario). Sin bloque de «otras redes».
+- **`ahora.html`:** `.page-head` (H1 «Ahora» y «Actualizado: mes año» en `.lead`, con `<time>`) → una lista `.rows` de `.row--3`, un bloque por tema (Trabajo, Proyectos, Editando, Aprendiendo), con la etiqueta en `<h2 class="eyebrow">`.
+- **`equipo.html`:** `.page-head` (H1 «Mi equipo») → la misma lista `.rows` (Grabación, Edición, Programación, Servidor casero, Próximamente). Sin enlaces de afiliado ni de tiendas.
 - **`youtube.html`:** documento mínimo con `<meta http-equiv="refresh" content="0; url=index.html">`, `location.replace('index.html')` y un enlace de respaldo «Ir a la portada». Enlaza `css/marfil.css` por estética. Su contenido antiguo vive solo en el historial de git.
 
 ### Accesibilidad en el marcado
@@ -302,7 +307,7 @@ Cada página incluye un `<script>` en el `<head>` que añade la clase `js` a `<h
 
 ### Estadísticas (GoatCounter)
 
-Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 6 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de `marfil.js`. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página. La línea final del pie dice «Estadísticas sin cookies.» (las 6 páginas y `404.html`): si cambian las estadísticas, revisa que siga siendo cierto.
+Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 8 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de `marfil.js`. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página. La línea final del pie dice «Estadísticas sin cookies.» (las 8 páginas y `404.html`): si cambian las estadísticas, revisa que siga siendo cierto.
 
 ### Lo que NO hay
 
@@ -358,6 +363,7 @@ El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, l
 - Portada: dos filas `.area` (acceso a las áreas), el destacado enlaza a `batoilogic.html`, la línea de contexto a `about.html`.
 - Contacto accesible desde todas las páginas: enlace en la cabecera + bloque de contacto en el pie.
 - Sin menú móvil ni scroll suave por JS. La transición entre páginas se describe en §6. Único enlace de ancla interno: `#contenido` (enlace de salto).
+- `ahora.html` y `equipo.html` **no están en el menú principal**: se enlazan desde el pie (`nav` «Pie») y la paleta; `equipo.html`, además, desde Sobre mí (`.context` tras Formación). `404.html` no las enlaza.
 - `youtube.html` redirige a `index.html` (no está en ningún menú).
 
 ---
@@ -376,6 +382,17 @@ El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, l
 ---
 
 ## 13. Reglas para futuras modificaciones
+
+### Actualizar «Ahora» (2 minutos)
+Solo se toca `ahora.html` (hay un comentario arriba que lo recuerda):
+1. Cambia la fecha: `<time datetime="2026-11">noviembre 2026</time>` (texto y `datetime`).
+2. Edita los bloques Trabajo, Proyectos, Editando y Aprendiendo. Un bloque es un `<li class="row row--3">`; para varias entradas usa `<ul class="row__list row__wide">`.
+3. Quita lo que ya no sea cierto. Solo lo que Joan confirme (§2).
+
+Cambia la fecha solo si el contenido se ha revisado. No hace falta tocar sitemap, pie ni paleta.
+
+### Disponibilidad para encargos de vídeo
+La etiqueta «Disponible para encargos de edición de vídeo» está en `video.html` y `contact.html` (`<p class="availability">`), no en la portada (decisión de Joan). **Se quita cambiando una sola línea** en `:root` de `css/marfil.css`: `--disponibilidad: block;` → `none`. Para volver a mostrarla, `block`. Con `none` no se ve, pero el texto sigue en el código fuente.
 
 ### Añadir un proyecto de programación (`dev.html`)
 Añade un `<li class="row">` dentro del `<ul class="rows">` del grupo adecuado, con: `<h4 class="row__name">`, `<p class="row__desc">`, `<span class="row__tech">` y `<a class="row__link link" … aria-label="X en GitHub">GitHub ↗</a>`. Antes de escribir la descripción, **revisa el repositorio real** (README, manifiestos, código) y no copies afirmaciones promocionales. No añadas contadores de proyectos. Solo crea una ficha propia (como `batoilogic.html`) si hay contenido real suficiente.
@@ -432,13 +449,16 @@ No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `emai
 ## 15. Estado del contenido
 
 **Publicado (confirmado por Joan):**
+- «Ahora» (noviembre 2026). Joan pidió no publicar planes de la empresa (como la implantación de Odoo) ni el curso concreto que quiere estudiar.
+- «Mi equipo». Del servidor casero solo se publica «un portátil reutilizado con Linux, Docker, PostgreSQL y Tailscale»: **nunca** IPs, puertos, nombres de máquina, distribución ni antigüedad. «Próximamente: una cámara de vídeo dedicada (2027)» es una excepción pedida por Joan a la regla de no anunciar cosas futuras.
+- Disponibilidad para encargos de edición de vídeo (Edición y Contacto).
 - Experiencia actual: Ondulados del Papel, gestión de pedidos y automatización de procesos, jornada completa, presencial, Banyeres de Mariola, octubre de 2026 – actualidad, con Python e IA (coincide con el CV).
 - Prácticas anteriores en ARQU (Desarrollo y Automatización con Odoo), marzo de 2026 – junio de 2026, modalidad híbrida, con cinco funciones redactadas en pasado.
 - Formación: Técnico Superior en DAM (CIPFP Batoi, septiembre de 2023 – junio de 2026) con proyecto final BatoiLOGIC; Bachillerato Científico (IES Manuel Broseta, septiembre de 2021 – mayo de 2023); inglés B1 de Cambridge (tal como estaba en la versión anterior).
 - Proyecto principal: BatoiLOGIC. Otros 10 proyectos listados en `dev.html` (Cortador de Silencios, Pausa, Organizador de Fotos y su versión App, Descargar Música de YouTube, Chat PSP, Cubatis, Planetas en VR, CluckRun, Indiana Jones Juego). Pausa y Cubatis se redactaron tras revisar sus repositorios públicos, sin atribuir contribución individual. Macro Tracker se retiró a petición de Joan.
 - Cortador de Silencios se describe sin afirmar uso diario ni ahorro de horas, hasta que Joan confirme su uso actual.
 - Foto de perfil en Sobre mí.
-- Edición, tres piezas del viaje por Alemania (TikTok, vídeos horizontales mostrados en el reproductor vertical), con contexto, «Mi papel» y herramientas dados por Joan: «Último día en Múnich» (CapCut, móvil), «Motor y arquitectura» y «De Alicante a Múnich» (CapCut, móvil y cámara de acción).
+- Edición, tres piezas del viaje por Alemania (TikTok, vídeos horizontales mostrados en el reproductor vertical), con contexto, «Mi papel» y herramientas dados por Joan: «Último día en Múnich» (CapCut, móvil), «Motor y arquitectura» y «De Alicante a Múnich» (CapCut, móvil y cámara de acción ICEFOX i8).
 
 **Pendiente (no publicar hasta que Joan lo aporte):**
 - Otros edits que Joan quiera añadir (con enlace y datos) y subida a YouTube.

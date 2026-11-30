@@ -801,7 +801,9 @@
       { text: 'Edición de vídeo', group: 'Ir a', run: go('video.html') },
       { text: 'BatoiLOGIC', group: 'Ir a', run: go('batoilogic.html') },
       { text: 'Sobre mí', group: 'Ir a', run: go('about.html') },
-      { text: 'Contacto', group: 'Ir a', run: go('contact.html') }
+      { text: 'Contacto', group: 'Ir a', run: go('contact.html') },
+      { text: 'Ahora', group: 'Ir a', run: go('ahora.html') },
+      { text: 'Mi equipo', group: 'Ir a', run: go('equipo.html') }
     ];
     sections.forEach(function (section) {
       commands.push({ text: section.getAttribute('data-clip'), group: 'En esta página', run: function () {

@@ -80,6 +80,10 @@
   --dur-slow:  420ms;   /* filas, transición entre páginas */
   --dur-enter: 600ms;   /* entradas al cargar y filetes */
   --stagger:    60ms;   /* separación entre elementos escalonados */
+
+  /* Etiqueta «Disponible para encargos de edición de vídeo»:
+     block = visible · none = oculta */
+  --disponibilidad: block;
 }
 
 /* ── Tema oscuro («Marfil de noche») ─────────────────────────────
@@ -261,6 +265,14 @@ p  { max-width: var(--w-text); text-wrap: pretty; }
 .page-head__photo { grid-column: 9 / span 4; display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-l); }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-5); margin-bottom: var(--s-7); }
+
+/* ── Disponibilidad (Edición y Contacto) ─────────────────────── */
+/* Se enciende y apaga con el token --disponibilidad de :root. */
+.availability {
+  display: var(--disponibilidad, none); position: relative; margin-top: var(--s-5);
+  padding-left: var(--s-6); font-size: var(--fs-small); font-weight: 500;
+}
+.availability::before { content: ''; position: absolute; left: 0; top: 0.8em; width: var(--s-5); height: 1px; background: var(--line-strong); }
 
 /* ── Filas de área (portada y puentes) ───────────────────────── */
 .areas { border-bottom: 1px solid var(--line); }

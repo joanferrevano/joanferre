@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi equipo — Joan Ferre</title>
+  <meta name="description" content="El equipo y las herramientas que usa Joan Ferre para grabar, editar y programar." />
+  <link rel="canonical" href="https://joanferrevano.github.io/joanferre/equipo.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="Joan Ferre" />
+  <meta property="og:title" content="Mi equipo — Joan Ferre" />
+  <meta property="og:description" content="El equipo y las herramientas que usa Joan Ferre para grabar, editar y programar." />
+  <meta property="og:url" content="https://joanferrevano.github.io/joanferre/equipo.html" />
+  <meta property="og:image" content="https://joanferrevano.github.io/joanferre/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Joan Ferre. Programador y editor de vídeo. Banyeres de Mariola, Alicante." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="icon" type="image/x-icon" href="images/favicon/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png" />
+  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/marfil.css" />
+  <script>
+    document.documentElement.classList.add('js');
+    try { var t = localStorage.getItem('jfv_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    window.addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      var d = document.documentElement;
+      d.classList.add('vt-arrive');
+      try {
+        if (!sessionStorage.getItem('jfv_vt')) return;
+        sessionStorage.removeItem('jfv_vt');
+      } catch (err) { return; }
+      d.classList.add('vt-title', 'vt-shared');
+      var done = function () { d.classList.remove('vt-title'); };
+      e.viewTransition.finished.then(done, done);
+    });
+    setTimeout(function () {
+      if (!document.documentElement.getAttribute('data-ready')) document.documentElement.classList.add('reveal-fallback');
+    }, 3000);
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="index.html" aria-label="Joan Ferre, inicio">Joan Ferre</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="dev.html">Programación</a>
+        <a href="video.html">Edición</a>
+        <a href="about.html">Sobre mí</a>
+        <a href="contact.html" class="nav__contact">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow rise">Herramientas</span>
+        <h1 class="rise rise--2">Mi equipo</h1>
+        <p class="lead rise rise--3">Lo que uso para grabar, editar y programar.</p>
+      </div>
+    </section>
+
+    <section class="section--tight" aria-label="Equipo">
+      <div class="wrap">
+        <ul class="rows stagger">
+
+          <li class="row row--3">
+            <h2 class="eyebrow">Grabación</h2>
+            <ul class="row__list row__wide">
+              <li>Xiaomi Redmi Note 13 Pro (1080p 60 fps)</li>
+              <li>Cámara de acción ICEFOX i8 (4K 60/30 fps con EIS)</li>
+            </ul>
+          </li>
+
+          <li class="row row--3">
+            <h2 class="eyebrow">Edición</h2>
+            <ul class="row__list row__wide">
+              <li>CapCut</li>
+              <li>PC con i5-12400F, RTX 3060 12 GB y 32 GB de RAM</li>
+              <li>Monitor LG UltraGear de 27", 1440p a 200 Hz</li>
+            </ul>
+          </li>
+
+          <li class="row row--3">
+            <h2 class="eyebrow">Programación</h2>
+            <ul class="row__list row__wide">
+              <li>IntelliJ IDEA</li>
+              <li>Visual Studio</li>
+              <li>DBeaver</li>
+              <li>Git</li>
+              <li>Claude Code</li>
+            </ul>
+          </li>
+
+          <!-- Sin IPs, puertos, nombres de máquina, sistema concreto ni antigüedad -->
+          <li class="row row--3">
+            <h2 class="eyebrow">Servidor casero</h2>
+            <p class="row__desc row__wide">Un portátil reutilizado con Linux, Docker, PostgreSQL y Tailscale.</p>
+          </li>
+
+          <li class="row row--3">
+            <h2 class="eyebrow">Próximamente</h2>
+            <p class="row__desc row__wide">Una cámara de vídeo dedicada (2027).</p>
+          </li>
+
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="site-footer__top">
+        <h2 class="site-footer__title">¿Tienes algo en mente?</h2>
+        <div class="site-footer__contact">
+          <a class="site-footer__mail" href="mailto:joanferrecontact@gmail.com">joanferrecontact@gmail.com</a>
+          <ul class="site-footer__links">
+            <li><a class="link" href="https://github.com/joanferrevano" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a class="link" href="https://www.linkedin.com/in/joan-ferre-vano" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a class="link" href="contact.html">Formulario de contacto</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© <span data-year>2026</span> Joan Ferre Vañó</span>
+        <span>Estadísticas sin cookies.</span>
+        <nav aria-label="Pie">
+          <a class="link" href="index.html">Inicio</a>
+          <a class="link" href="dev.html">Programación</a>
+          <a class="link" href="video.html">Edición</a>
+          <a class="link" href="about.html">Sobre mí</a>
+          <a class="link" href="ahora.html">Ahora</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/marfil.js"></script>
+  <script data-goatcounter="https://joanferre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+
+</html>

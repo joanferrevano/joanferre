@@ -12,6 +12,8 @@ Sitio estático (HTML + CSS + JS sin dependencias ni build). Sistema visual «Ma
 | `batoilogic.html` | Ficha del proyecto BatoiLOGIC |
 | `about.html` | Sobre mí |
 | `contact.html` | Contacto (el formulario envía a una API propia; solo funciona desde la web publicada) |
+| `ahora.html` | Qué estoy haciendo este mes (cómo actualizarla: ver `CLAUDE.md`) |
+| `equipo.html` | Equipo y herramientas |
 | `youtube.html` | Solo redirige a la portada (meta refresh + JS) para no romper enlaces antiguos. Su contenido anterior está en el historial de git |
 | `404.html` | Página de error. Usa URL completas porque GitHub Pages la sirve desde cualquier ruta |
 
