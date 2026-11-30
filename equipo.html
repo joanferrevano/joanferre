@@ -63,11 +63,29 @@
 
   <main id="contenido">
 
-    <section class="page-head">
+    <section class="page-head page-head--despiece">
       <div class="wrap">
-        <span class="eyebrow rise">Herramientas</span>
-        <h1 class="rise rise--2">Mi equipo</h1>
-        <p class="lead rise rise--3">Lo que uso para grabar, editar y programar.</p>
+        <div>
+          <span class="eyebrow rise">Herramientas</span>
+          <h1 class="rise rise--2">Mi equipo</h1>
+          <p class="lead rise rise--3">Lo que uso para grabar, editar y programar.</p>
+        </div>
+        <!-- Una imagen por tema; la oculta no se descarga (loading="lazy").
+             Es lo que se ve sin JS; marfil.js pone el vídeo encima -->
+        <figure class="despiece">
+          <div class="despiece__card" data-despiece="images/equipo/despiece">
+            <picture class="despiece__claro">
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/equipo/despiece-final.webp" />
+              <img src="images/equipo/despiece-inicio.webp" width="720" height="1180" loading="lazy"
+                alt="Despiece de la cámara de acción ICEFOX: lente, carcasa frontal, sensor, placa, batería y carcasa trasera." />
+            </picture>
+            <picture class="despiece__oscuro">
+              <source media="(prefers-reduced-motion: reduce)" srcset="images/equipo/despiece-oscuro-final.webp" />
+              <img src="images/equipo/despiece-oscuro-inicio.webp" width="720" height="1180" loading="lazy"
+                alt="Despiece de la cámara de acción ICEFOX: lente, carcasa frontal, sensor, placa, batería y carcasa trasera." />
+            </picture>
+          </div>
+        </figure>
       </div>
     </section>
 

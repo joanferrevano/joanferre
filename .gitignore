@@ -7,3 +7,5 @@ preview-dev/
 # Pósters originales: en la web se usa la versión WebP
 images/piezas/*.png
 images/profile.png
+# Vídeo original del despiece: en la web se usan las versiones optimizadas
+images/equipo/despiece.mp4

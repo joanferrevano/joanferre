@@ -78,13 +78,14 @@ joanferre/
 │   ├── og.png                    Imagen al compartir, 1200×630 (estilo Marfil)
 │   ├── favicon/                  ico, 16, 32, apple-touch-icon, android-chrome 192/512
 │   ├── piezas/                   Pósters de vídeo en WebP (los PNG originales, IGNORADOS por git)
+│   ├── equipo/                   Despiece de la cámara, versión clara y oscura (MP4, WebM, 2 WebP cada una); despiece.mp4 original, IGNORADO por git
 │   └── profile.webp              Foto de Joan (Sobre mí y datos estructurados); profile.png, IGNORADO por git
 ├── banner_linkedin/banner_linkedin_joan_v5.html   Generador de banner (1584×396), independiente
 ├── preview-dev/                  Muestras de desarrollo (IGNORADA por git; ver §14)
 ├── .review/                      Capturas de revisión local (IGNORADA por git)
 ├── README.md                     Resumen y cómo añadir una pieza de vídeo
 ├── CLAUDE.md                     Este archivo
-└── .gitignore                    .claude, preview-dev/, .review/, images/piezas/*.png, images/profile.png
+└── .gitignore                    .claude, preview-dev/, .review/, images/piezas/*.png, images/profile.png, images/equipo/despiece.mp4
 ```
 
 Tamaños aproximados: `marfil.css` 730 líneas, `marfil.js` 710, páginas entre 140 y 260 líneas.
@@ -166,7 +167,7 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 - **`batoilogic.html`:** breadcrumb «Programación / Proyecto» → `dl.facts` → botones (memoria, GitHub) → «El proyecto» (`.split`) → «Aplicaciones» (5 `.row--3`) → «Tecnología» (`dl.facts`, 9 elementos) → «Mi contribución» (5 `.row--3` con `.row__wide`) → `.areas` hacia Programación y Edición.
 - **`contact.html`:** `.page-head` → `.contact-grid` con `.contact-grid__info` (correo, perfiles profesionales GitHub/LinkedIn) y `.contact-grid__form` (formulario). Sin bloque de «otras redes».
 - **`ahora.html`:** `.page-head` (H1 «Ahora» y «Actualizado: mes año» en `.lead`, con `<time>`) → una lista `.rows` de `.row--3`, un bloque por tema (Trabajo, Proyectos, Editando, Aprendiendo), con la etiqueta en `<h2 class="eyebrow">`.
-- **`equipo.html`:** `.page-head` (H1 «Mi equipo») → la misma lista `.rows` (Grabación, Edición, Programación, Servidor casero, Próximamente). Sin enlaces de afiliado ni de tiendas.
+- **`equipo.html`:** `.page-head.page-head--despiece` (H1 «Mi equipo» y, a la derecha, `figure.despiece`, §7; debajo en ≤960) → la misma lista `.rows` (Grabación, Edición, Programación, Servidor casero, Próximamente). Sin enlaces de afiliado ni de tiendas.
 - **`youtube.html`:** documento mínimo con `<meta http-equiv="refresh" content="0; url=index.html">`, `location.replace('index.html')` y un enlace de respaldo «Ir a la portada». Enlaza `css/marfil.css` por estética. Su contenido antiguo vive solo en el historial de git.
 
 ### Accesibilidad en el marcado
@@ -298,6 +299,7 @@ El formulario, además, enfoca el campo que falla (`aria-invalid` + `aria-descri
 
 13. **Demo «cortar silencios»** (bloque 12): se añade a la fila con `data-demo="silencios"` de `dev.html`. Es una **ilustración** marcada como tal; solo representa lo que hace el script (detectar silencios con FFmpeg y unir el resto). No añadas cifras de ahorro.
 14. **Consola y Konami** (bloque 13): saludo con el correo de contacto y el GitHub y, con ↑↑↓↓←→←→BA, una «vista de montaje» (rejilla de 12 columnas y márgenes de seguridad). Se cierra con Esc; se ignora al escribir o con la paleta abierta.
+15. **Despiece de la cámara** (bloque 14, `equipo.html`): `figure.despiece` en la cabecera de la página. Sin tarjeta: bordes difuminados con `mask-image`; hay **una versión del vídeo por tema** (`despiece-*` y `despiece-oscuro-*`); en claro, `multiply` sobre el marfil; en oscuro, `brightness(0.91)` iguala el fondo del vídeo (decodifica algo más claro) con `#1A1714`; medir píxeles si cambia el vídeo o el color (tokens `--despiece-*`, repetidos en los dos bloques del tema oscuro). `.despiece__card` es una ventana que recorta las 20 filas superiores del vídeo; en una columna (≤960) la cámara montada sube un 21,2 % (`--sube`, `--p`), que se retira antes del 40 % del avance. El HTML lleva una imagen por tema (`<picture>` con `loading="lazy"`: la oculta no se descarga); con JS se añade encima un `<video>` sin reproducción, cuya posición sigue al scroll acercándose por pasos, y la sección recibe `.is-scrubbing`: su `.wrap` queda `sticky` durante `--recorrido` (600 px; 900 px en ≤960) y después la página sigue normal. El `.wrap` necesita `background: var(--ivory)`: sin él, `sticky` aísla la mezcla y aparece un rectángulo blanco. Con menos de 560 px de alto no se fija. Se descarga solo el vídeo del tema activo, al cargar la página con el navegador libre; al cambiar de tema se pide el otro y se muestra en el mismo punto (por avance, no por segundos: tienen 121 y 122 fotogramas). Con `prefers-reduced-motion` no se descarga ni se fija nada y se ve la imagen final del tema activo; sin JS queda la imagen inicial; si el vídeo falla, se quita y deja de fijarse. **WebM primero y MP4 de respaldo**: los WebM muestran una franja de color (rosa el claro, verde el oscuro) en las filas 0–10 al decodificarse por GPU, oculta por el recorte de la ventana; si se cambia el recorte, volver a comprobarlo. La lente oscura sube hasta la fila 50 a mitad del recorrido (la clara, hasta la 202). Si se regenera el vídeo: 720×1180, sin audio, un fotograma clave cada 6, y actualizar sus dos WebP y medir de nuevo hasta dónde llegan las piezas.
 
 Los controles de 6 a 8, la línea de tiempo, la paleta y la demo se crean con JS (no están en el HTML): sin JS no aparecen botones muertos.
 
@@ -348,11 +350,12 @@ Decisiones deducibles del código y acordadas con Joan:
 | `fonts/*.woff2` (4) + `OFL-*.txt` | En uso (Bricolage e Inter; licencias incluidas) |
 | `images/favicon/*` | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png` enlazados en el `<head>`; los `android-chrome-*` no se referencian |
 | `images/profile.webp` | Foto de Joan (800×800, sin EXIF/GPS). Visible solo en Sobre mí, sin recorte; también es el `image` del JSON-LD. Al sustituirla, convertir a WebP (máx. ~150 KB) y comprobar que no lleve metadatos; el PNG queda fuera de git |
-| Vídeos | Ninguno en el repositorio. Se incrustan desde fuera (hoy TikTok; previsto pasar a YouTube) |
+| Vídeos de piezas | Ninguno en el repositorio. Se incrustan desde fuera (hoy TikTok; previsto pasar a YouTube) |
 | `images/piezas/munich.webp`, `motor.webp`, `vuelo.webp` | Pósters verticales (810×1440) de las tres piezas, hechos por Joan |
+| `images/equipo/despiece-web.mp4` / `.webm`, `despiece-inicio.webp`, `despiece-final.webp` y sus equivalentes `despiece-oscuro-*` (fondo `#1C1815`) | Despiece de la cámara generado con IA por Joan (Kling), 720×1180, sin audio y recortado para quitar la marca de agua. El original `despiece.mp4` queda fuera de git |
 | `banner_linkedin/…v5.html` | Página independiente (no enlazada) para exportar un banner PNG de 1584×396 |
 
-El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, la foto de Joan y los pósters de las piezas.
+El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, la foto de Joan, los pósters de las piezas y el despiece de la cámara.
 
 ---
 
@@ -451,6 +454,7 @@ No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `emai
 **Publicado (confirmado por Joan):**
 - «Ahora» (noviembre 2026). Joan pidió no publicar planes de la empresa (como la implantación de Odoo) ni el curso concreto que quiere estudiar.
 - «Mi equipo». Del servidor casero solo se publica «un portátil reutilizado con Linux, Docker, PostgreSQL y Tailscale»: **nunca** IPs, puertos, nombres de máquina, distribución ni antigüedad. «Próximamente: una cámara de vídeo dedicada (2027)» es una excepción pedida por Joan a la regla de no anunciar cosas futuras.
+- Despiece de la cámara en «Mi equipo», generado con IA. Va sin pie (decisión de Joan), que también dejó el logo del revés de la batería.
 - Disponibilidad para encargos de edición de vídeo (Edición y Contacto).
 - Experiencia actual: Ondulados del Papel, gestión de pedidos y automatización de procesos, jornada completa, presencial, Banyeres de Mariola, octubre de 2026 – actualidad, con Python e IA (coincide con el CV).
 - Prácticas anteriores en ARQU (Desarrollo y Automatización con Odoo), marzo de 2026 – junio de 2026, modalidad híbrida, con cinco funciones redactadas en pasado.
