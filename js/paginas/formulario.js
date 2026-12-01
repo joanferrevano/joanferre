@@ -302,4 +302,7 @@ if (form && aviso) {
       }
     }
   });
+
+  /* el HTML lo trae desactivado: solo se puede enviar con este módulo */
+  btn.disabled = false;
 }

@@ -3,6 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://joanferre.goatcounter.com; font-src 'self'; media-src 'self'; connect-src 'self' https://joanferre.goatcounter.com https://joan-server.tail3972b3.ts.net; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Contacto — Joan Ferre</title>
   <meta name="description" content="Escribe a Joan Ferre por correo, LinkedIn o formulario para hablar de programación o edición de vídeo." />
@@ -42,25 +44,7 @@
   <link rel="modulepreload" href="js/comun/transiciones.js" />
   <link rel="modulepreload" href="js/comun/paleta.js" />
   <link rel="modulepreload" href="js/comun/consola.js" />
-  <script>
-    document.documentElement.classList.add('js');
-    try { var t = localStorage.getItem('jfv_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-    window.addEventListener('pagereveal', function (e) {
-      if (!e.viewTransition) return;
-      var d = document.documentElement;
-      d.classList.add('vt-arrive');
-      try {
-        if (!sessionStorage.getItem('jfv_vt')) return;
-        sessionStorage.removeItem('jfv_vt');
-      } catch (err) { return; }
-      d.classList.add('vt-title', 'vt-shared');
-      var done = function () { d.classList.remove('vt-title'); };
-      e.viewTransition.finished.then(done, done);
-    });
-    setTimeout(function () {
-      if (!document.documentElement.getAttribute('data-ready')) document.documentElement.classList.add('reveal-fallback');
-    }, 3000);
-  </script>
+  <script src="js/inicio.js"></script>
 </head>
 
 <body>
@@ -155,7 +139,9 @@
                 <p class="form__counter" id="mensaje-contador"></p>
               </div>
               <div>
-                <button type="submit" class="btn" id="form-submit-btn">Enviar mensaje</button>
+                <!-- Desactivado hasta que formulario.js esté listo: sin él, el navegador
+                     enviaría los datos en la URL -->
+                <button type="submit" class="btn" id="form-submit-btn" disabled>Enviar mensaje</button>
                 <p class="form__privacy">Guardo tu mensaje 12 meses solo para responderte.</p>
               </div>
               <div class="form__aviso" id="form-aviso" role="status" aria-live="polite"></div>
@@ -189,7 +175,7 @@
 
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/paginas/formulario.js"></script>
-  <script data-goatcounter="https://joanferre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script data-goatcounter="https://joanferre.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 
 </html>

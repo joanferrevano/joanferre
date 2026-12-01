@@ -9,3 +9,5 @@ images/video/*.png
 images/perfil/profile.png
 # Vídeo original del despiece: en la web se usan las versiones optimizadas
 images/equipo/despiece.mp4
+# Notas locales de trabajo: no se versionan ni se publican
+CLAUDE.md

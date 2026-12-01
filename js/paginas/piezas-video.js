@@ -39,6 +39,8 @@ document.querySelectorAll('a.video-facade[href]').forEach(function (facade) {
   function load(e) {
     if (e) e.preventDefault();
     var frame = document.createElement('iframe');
+    /* sin permiso para redirigir esta página; va antes de asignar src */
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox');
     frame.src = src;
     frame.title = title;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
