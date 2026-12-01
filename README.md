@@ -21,20 +21,32 @@ Todas las rutas son **relativas** (sin `/` inicial) para funcionar tanto en `usu
 
 Además: `sitemap.xml`, `images/og.png` (imagen al compartir) y `cv/joan-ferre-cv.pdf`. El cambio a dominio propio está explicado en `CLAUDE.md`.
 
-## Sistema visual
+## Estructura
 
-- `css/marfil.css`: tokens (color, tipografía, espaciado, anchos, radios, movimiento) al inicio del archivo y componentes después.
-- `js/marfil.js`: año del pie, revelado suave, vídeo bajo demanda y formulario de contacto.
-- `fonts/`: Bricolage Grotesque e Inter (autoalojadas, licencia SIL OFL; los textos de licencia están en la misma carpeta).
+| Carpeta | Contenido |
+|---|---|
+| `css/` | `tokens.css` (único sitio de color, tipografía, espaciado, radios y tiempos), `base.css`, `layout.css`, `componentes/`, `paginas/` y `animaciones.css` (la última). Varios `<link>`, sin `@import` |
+| `js/` | Módulos ES nativos: `main.js` importa `comun/`; cada página añade solo lo suyo de `paginas/` |
+| `images/` | `perfil/`, `video/` (pósters), `equipo/`, `favicon/` y `og.png` |
+| `fonts/` | Bricolage Grotesque e Inter (autoalojadas, licencia SIL OFL; las licencias están en la misma carpeta) |
+| `_herramientas/` | Servidor local y generador del banner de LinkedIn. No se publica: GitHub Pages (Jekyll) excluye lo que empieza por `_` |
 
-## Revisar en local
+Sin compilación: lo que hay en el repositorio es lo que se publica. El detalle de cada archivo está en `CLAUDE.md`.
 
-Abre `index.html` directamente en el navegador (no hace falta servidor). `preview-dev/` (ignorada por git) contiene una muestra del componente de vídeo con marcadores.
+## Probar en local
+
+Hace falta un servidor (los módulos ES no funcionan abriendo el HTML con doble clic):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File _herramientas\servir.ps1
+```
+
+Abre `http://localhost:8765/`. `preview-dev/` (ignorada por git) contiene una muestra del componente de vídeo con marcadores.
 
 ## Añadir una pieza de vídeo
 
 En `video.html`, copia el `<article class="piece">` existente. Con enlace y datos reales:
 1. Pon el enlace del vídeo (YouTube o TikTok) en el `href` de `.video-facade`.
-2. Rellena título, póster (WebP en `images/piezas/`), contexto, «Mi papel» y, solo si están confirmadas, «Herramientas».
+2. Rellena título, póster (WebP en `images/video/`), contexto, «Mi papel» y, solo si están confirmadas, «Herramientas».
 3. Formato: `piece--h` (horizontal, 16:9) o `piece--v` (vertical, 9:16); para otra proporción, `style="--ratio: 4 / 5"` en `.piece__stage`. El vídeo no se recorta.
 4. El reproductor solo se carga al pulsar; sin JS la portada es un enlace al vídeo.

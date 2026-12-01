@@ -1,0 +1,17 @@
+/* ── Cabecera con foto ───────────────────────────────────────── */
+.page-head--photo .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-7); align-items: center; }
+.page-head__text { grid-column: 1 / span 7; }
+/* foto en su proporción, sin recorte; el filete la separa del fondo en ambos temas */
+.page-head__photo { grid-column: 9 / span 4; display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-l); }
+
+/* ── Cita ────────────────────────────────────────────────────── */
+.quote {
+  font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 500;
+  line-height: 1.15; letter-spacing: -0.025em; max-width: 24ch;
+}
+
+@media (max-width: 960px) {
+  .page-head--photo .wrap { grid-template-columns: minmax(0, 1fr); }
+  .page-head__text, .page-head__photo { grid-column: 1 / -1; }
+  .page-head__photo { width: min(100%, 20rem); }
+}

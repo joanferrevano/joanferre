@@ -5,7 +5,7 @@ preview-dev/
 # Capturas de revisión local
 .review/
 # Pósters originales: en la web se usa la versión WebP
-images/piezas/*.png
-images/profile.png
+images/video/*.png
+images/perfil/profile.png
 # Vídeo original del despiece: en la web se usan las versiones optimizadas
 images/equipo/despiece.mp4

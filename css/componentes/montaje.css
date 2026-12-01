@@ -1,0 +1,20 @@
+/* ── Vista de montaje (código Konami) ────────────────────────── */
+/* Rejilla de 12 columnas y márgenes de seguridad de vídeo. */
+.montage { position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: fade var(--dur-slow) var(--ease) both; }
+.montage__grid { height: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); }
+.montage__grid span { background: var(--clay); opacity: 0.1; }
+.montage > .wrap { height: 100%; }
+.montage__safe { position: absolute; inset: 5%; border: 1px dashed var(--clay); }
+.montage__safe--title { inset: 10%; }
+.montage__safe span { position: absolute; top: 0; right: 0; padding: 0 var(--s-2); background: var(--ivory); font-size: var(--fs-meta); }
+.montage__help {
+  position: absolute; left: var(--s-4); bottom: var(--s-4); max-width: calc(100% - 2rem);
+  padding: var(--s-2) var(--s-3); background: var(--charcoal); color: var(--ivory);
+  border-radius: var(--r-s); font-size: var(--fs-small);
+}
+
+@media (max-width: 640px) {
+  .montage__grid { column-gap: var(--s-2); }
+}
+
+@media print { .montage { display: none; } }

@@ -1,0 +1,49 @@
+/* ── Paleta de comandos ──────────────────────────────────────── */
+/* El botón y el <dialog> los crea paleta.js. */
+.palette-toggle {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-s);
+}
+.site-header__inner .palette-toggle + .theme-toggle { margin-left: calc(var(--s-3) - var(--s-5)); }
+.palette {
+  width: min(34rem, calc(100% - 2rem)); max-height: min(32rem, calc(100% - 4rem));
+  margin: 10vh auto auto; padding: 0; overflow: hidden;
+  background: var(--ivory); color: var(--charcoal);
+  border: 1px solid var(--line-strong); border-radius: var(--r-m);
+}
+.palette[open] { display: flex; flex-direction: column; animation: rise var(--dur) var(--ease) both; }
+.palette::backdrop { background: rgb(0 0 0 / 0.5); }
+.palette__top { display: flex; gap: var(--s-2); padding: var(--s-3); border-bottom: 1px solid var(--line); }
+.palette__input {
+  flex: 1; min-width: 0; padding: 0.625rem 0.75rem;
+  background: var(--ivory); border: 1px solid var(--line-strong); border-radius: var(--r-s);
+}
+.palette__close {
+  flex: none; min-height: 2.75rem; padding: 0 0.75rem; font-size: var(--fs-small);
+  background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-s);
+}
+.palette__list { overflow-y: auto; padding: var(--s-2); overscroll-behavior: contain; }
+.palette__option {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s-4);
+  min-height: 2.75rem; padding: var(--s-2) var(--s-3);
+  border-left: 2px solid transparent; cursor: pointer;
+}
+.palette__option[aria-selected="true"] { background: var(--sand); border-left-color: var(--clay); }
+.palette__group { flex: none; font-size: var(--fs-meta); color: var(--stone); }
+.palette__status { padding: 0 var(--s-5); font-size: var(--fs-small); color: var(--stone); }
+.palette__status:not(:empty) { padding-block: var(--s-3); border-top: 1px solid var(--line); }
+
+/* Clics seguidos: que no se seleccione el botón */
+.palette-toggle { -webkit-user-select: none; user-select: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .palette-toggle:hover, .palette__close:hover { background: var(--sand); }
+}
+
+@media (max-width: 640px) {
+  .site-header__inner .palette-toggle { position: absolute; top: var(--s-3); right: calc(var(--gutter) + 3.25rem); }
+  .site-header__inner .palette-toggle + .theme-toggle { margin-left: 0; }
+}
+
+@media print { .palette-toggle { display: none; } }

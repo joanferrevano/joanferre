@@ -1,6 +1,6 @@
 # CLAUDE.md — Portfolio de Joan Ferre Vañó
 
-Memoria del proyecto para futuras sesiones de Claude Code. Describe lo que **existe de verdad** en el repositorio (revisado el 30-11-2026). Si el código cambia, actualiza este archivo.
+Memoria del proyecto para futuras sesiones de Claude Code. Describe lo que **existe de verdad** en el repositorio (revisado el 01-12-2026). Si el código cambia, actualiza este archivo.
 
 > Aviso: este repositorio se sirve como sitio estático (ver «Hosting»), así que los archivos de la raíz pueden ser accesibles públicamente, igual que `README.md`. Por eso este documento no incluye datos privados ni internos. No añadas nada sensible aquí.
 
@@ -13,7 +13,7 @@ Portfolio personal de **Joan Ferre Vañó** (Banyeres de Mariola, Alicante). Pre
 - **Programación** (prioridad estratégica: busca mejores oportunidades como programador).
 - **Edición de vídeo** (visible y cuidada, sin mostrar trabajo que no exista).
 
-Sitio **100 % estático**: HTML + CSS + JavaScript sin framework, sin bundler, sin `package.json`, sin dependencias. El idioma es el español (`<html lang="es">`); el inglés está previsto para otra fase, no existe aún.
+Sitio **100 % estático**: HTML + CSS + JavaScript sin framework, sin bundler, sin `package.json`, sin dependencias. El JavaScript son módulos ES nativos y el CSS, varios archivos enlazados con `<link>`. El idioma es el español (`<html lang="es">`); el inglés está previsto para otra fase, no existe aún.
 
 Sistema visual actual: **«Marfil»** (minimalismo cálido). Está **aprobado** por Joan: no se rediseña ni se reabren propuestas creativas sin que lo pida.
 
@@ -45,7 +45,7 @@ Git: el rediseño Marfil está en el commit `2f480e1`. Tras él hay cambios sin 
 6. **No cambiar el stack** ni instalar dependencias sin permiso.
 7. No cambiar el destinatario del correo, la URL de la API del formulario ni los identificadores de servicios.
 8. Responde en español.
-9. **CV:** antes de sustituir `cv/joan-ferre-cv.pdf`, comprobar texto, aspecto y metadatos: sin teléfono, dirección postal ni fecha de nacimiento. El nombre del archivo no cambia (lo usan `about.html`, `contact.html` y la paleta en `marfil.js`).
+9. **CV:** antes de sustituir `cv/joan-ferre-cv.pdf`, comprobar texto, aspecto y metadatos: sin teléfono, dirección postal ni fecha de nacimiento. El nombre del archivo no cambia (lo usan `about.html`, `contact.html` y la paleta en el JS).
 
 Reglas de contenido ya decididas (aplican a cualquier cambio):
 
@@ -67,28 +67,39 @@ joanferre/
 ├── ahora.html · equipo.html
 ├── youtube.html                  Redirección a index.html (meta refresh + JS, noindex)
 ├── 404.html                      Página de error (noindex; TODAS sus URL son completas)
-├── css/
-│   └── marfil.css                ÚNICA hoja de estilos (tokens + componentes)
-├── js/
-│   └── marfil.js                 ÚNICO script
+├── css/                          Varios <link>, sin @import ni compilación (ver §6)
+│   ├── tokens.css                ÚNICO sitio de los tokens
+│   ├── base.css · layout.css
+│   ├── componentes/              botones · cabecera · pie · listas · formulario · piezas
+│   │                             linea-tiempo · paleta · montaje
+│   ├── paginas/                  portada · programacion · sobre-mi · equipo
+│   └── animaciones.css           Se carga siempre la última
+├── js/                           Módulos ES (ver §7)
+│   ├── main.js                   Importa lo común
+│   ├── comun/                    utilidades · revelado · tema · correo · reloj
+│   │                             transiciones · paleta · consola
+│   └── paginas/                  formulario · piezas-video · despiece
+│                                 linea-tiempo · demo-silencios · cita
+├── _herramientas/                NO se publica (Jekyll excluye lo que empieza por «_»)
+│   ├── servir.ps1                Servidor local (ver §4)
+│   └── banner_linkedin_joan_v5.html   Generador de banner (1584×396), independiente
 ├── fonts/                        Bricolage Grotesque e Inter (woff2) + licencias OFL
 ├── sitemap.xml                   Las 8 páginas activas (sin youtube.html)
 ├── cv/joan-ferre-cv.pdf          CV enlazado desde Sobre mí, Contacto y la paleta
-├── images/
+├── images/                       Por tipo
 │   ├── og.png                    Imagen al compartir, 1200×630 (estilo Marfil)
 │   ├── favicon/                  ico, 16, 32, apple-touch-icon, android-chrome 192/512
-│   ├── piezas/                   Pósters de vídeo en WebP (los PNG originales, IGNORADOS por git)
+│   ├── video/                    Pósters de vídeo en WebP (los PNG originales, IGNORADOS por git)
 │   ├── equipo/                   Despiece de la cámara, versión clara y oscura (MP4, WebM, 2 WebP cada una); despiece.mp4 original, IGNORADO por git
-│   └── profile.webp              Foto de Joan (Sobre mí y datos estructurados); profile.png, IGNORADO por git
-├── banner_linkedin/banner_linkedin_joan_v5.html   Generador de banner (1584×396), independiente
+│   └── perfil/                   profile.webp (Sobre mí y datos estructurados); profile.png, IGNORADO por git
 ├── preview-dev/                  Muestras de desarrollo (IGNORADA por git; ver §14)
 ├── .review/                      Capturas de revisión local (IGNORADA por git)
 ├── README.md                     Resumen y cómo añadir una pieza de vídeo
 ├── CLAUDE.md                     Este archivo
-└── .gitignore                    .claude, preview-dev/, .review/, images/piezas/*.png, images/profile.png, images/equipo/despiece.mp4
+└── .gitignore                    .claude, preview-dev/, .review/, images/video/*.png, images/perfil/profile.png, images/equipo/despiece.mp4
 ```
 
-Tamaños aproximados: `marfil.css` 730 líneas, `marfil.js` 710, páginas entre 140 y 260 líneas.
+El módulo más largo es `formulario.js` (unas 300 líneas); las hojas CSS rondan las 100 como mucho.
 
 ---
 
@@ -132,13 +143,18 @@ Además, fuera de ese reemplazo:
 
 ### Ver en local
 
-- **Sin servidor:** abre `index.html` con doble clic (todo funciona con `file://`, incluido el JS).
+- **Con servidor, siempre:** los módulos ES no funcionan con `file://` (doble clic: se ve el contenido, pero sin funciones de JS). Desde la raíz del repo:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File _herramientas\servir.ps1
+  ```
+  y abre `http://localhost:8765/` (Ctrl+C para pararlo). Las rutas inexistentes devuelven `404.html` con las URL publicadas cambiadas por las locales.
+
 - En esta máquina **no hay `node`, `python` ni `gh`**. Sí hay **Microsoft Edge** (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`) y Chrome.
 - Capturas headless (sin instalar nada):
   ```bash
   msedge.exe --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
     --virtual-time-budget=5000 --window-size=1440,2400 \
-    --screenshot=C:/ruta/captura.png file:///C:/Users/joan.ferre/Desktop/joanferre/index.html
+    --screenshot=C:/ruta/captura.png http://localhost:8765/index.html
   ```
 - **Móvil:** Edge headless impone un ancho mínimo de ventana (~500 px), así que una captura a `--window-size=390,...` sale recortada. Para probar móvil de verdad, carga la página dentro de un `<iframe width="390">` en una página auxiliar (fuera del proyecto) y ábrela con `--allow-file-access-from-files`; así las media queries responden al ancho del iframe. Con el mismo truco se mide el desbordamiento (`documentElement.scrollWidth` vs `clientWidth`) a 320, 390, 768 y 1440 px.
 - Guarda archivos temporales fuera del repo (scratchpad de la sesión). Las capturas de revisión, si se guardan en el proyecto, van a `.review/` (ignorada).
@@ -149,12 +165,12 @@ Además, fuera de ese reemplazo:
 
 ### Esqueleto común (las 8 páginas activas)
 
-1. `<head>`: `charset`, `viewport`, `<title>`, `meta description`, `canonical`, etiquetas Open Graph y `twitter:card` (URLs absolutas, ver §4; `index.html` lleva además el JSON-LD `Person`), `theme-color #FAF7F2`, favicons (ico, 32, 16, apple-touch), `<link rel="preload">` de `fonts/bricolage-latin.woff2`, `<link rel="stylesheet" href="css/marfil.css">` y un `<script>` inline que añade la clase `js` a `<html>` (ver §7).
+1. `<head>`: `charset`, `viewport`, `<title>`, `meta description`, `canonical`, etiquetas Open Graph y `twitter:card` (URLs absolutas, ver §4; `index.html` lleva además el JSON-LD `Person`), `theme-color #FAF7F2`, favicons (ico, 32, 16, apple-touch), `<link rel="preload">` de `fonts/bricolage-latin.woff2`, las hojas de estilo (§6), los `modulepreload` de `js/comun/` y un `<script>` inline que añade la clase `js` a `<html>` (ver §7).
 2. `<a class="skip-link" href="#contenido">` (enlace de salto).
 3. `<header class="site-header">` con `.wordmark` («Joan Ferre») y `<nav class="nav" aria-label="Principal">` con **Programación · Edición · Sobre mí · Contacto**.
 4. `<main id="contenido">` con las secciones.
 5. `<footer class="site-footer">`: bloque de contacto («¿Tienes algo en mente?», correo, GitHub, LinkedIn, enlace al formulario) y pie con copyright (`<span data-year>`) y navegación secundaria. En `contact.html` el pie es mínimo (sin el bloque de contacto, con unos pocos `style` inline).
-6. `<script src="js/marfil.js"></script>` al final del `<body>`.
+6. Al final del `<body>`: `<script type="module" src="js/main.js">` y, después, un `<script type="module">` por cada módulo de `js/paginas/` que use esa página.
 
 La cabecera y el pie están **duplicados a mano** en cada página (no hay plantillas). Cualquier cambio de navegación o contacto se hace en las 8 páginas (y mantén `aria-current` correcto).
 
@@ -168,7 +184,7 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 - **`contact.html`:** `.page-head` → `.contact-grid` con `.contact-grid__info` (correo, perfiles profesionales GitHub/LinkedIn) y `.contact-grid__form` (formulario). Sin bloque de «otras redes».
 - **`ahora.html`:** `.page-head` (H1 «Ahora» y «Actualizado: mes año» en `.lead`, con `<time>`) → una lista `.rows` de `.row--3`, un bloque por tema (Trabajo, Proyectos, Editando, Aprendiendo), con la etiqueta en `<h2 class="eyebrow">`.
 - **`equipo.html`:** `.page-head.page-head--despiece` (H1 «Mi equipo» y, a la derecha, `figure.despiece`, §7; debajo en ≤960) → la misma lista `.rows` (Grabación, Edición, Programación, Servidor casero, Próximamente). Sin enlaces de afiliado ni de tiendas.
-- **`youtube.html`:** documento mínimo con `<meta http-equiv="refresh" content="0; url=index.html">`, `location.replace('index.html')` y un enlace de respaldo «Ir a la portada». Enlaza `css/marfil.css` por estética. Su contenido antiguo vive solo en el historial de git.
+- **`youtube.html`:** documento mínimo con `<meta http-equiv="refresh" content="0; url=index.html">`, `location.replace('index.html')` y un enlace de respaldo «Ir a la portada». Enlaza `tokens`, `base`, `layout` y `botones` por estética. Su contenido antiguo vive solo en el historial de git.
 
 ### Accesibilidad en el marcado
 
@@ -178,28 +194,31 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 
 ---
 
-## 6. CSS — `css/marfil.css`
+## 6. CSS — `css/`
 
-Una única hoja. Todo el diseño parte de los **tokens de `:root`** (líneas ~34–79). Para cambiar color, tipografía, espaciado, anchos o radios, edita solo ahí.
+Varias hojas enlazadas con `<link>` en el `<head>` (se descargan en paralelo; **sin `@import`**). Todo el diseño parte de los tokens de `css/tokens.css`: para cambiar color, tipografía, espaciado, anchos, radios o tiempos, edita solo ese archivo.
 
-### Organización del archivo (en orden)
+### Reparto y orden de carga
 
-1. `@font-face` ×4 (Bricolage latin/latin-ext, Inter latin/latin-ext; `font-display: swap`).
-2. Tokens `:root`.
-3. Reset y base (`box-sizing`, `body`, `:focus-visible`, `.wrap`, `.section`, `.sr-only`, `.skip-link`).
-4. Tipografía (`h1–h3`, `.lead`, `.muted`, `.eyebrow`, `.meta`, `.dot`).
-5. Enlaces y botones (`.link`, `.link-arrow`, `.btn`, `.btn--outline`).
-6. Cabecera (`.site-header`, `.wordmark`, `.nav`, `.nav__contact`).
-7. Entradas de página (`.hero`, `.hero__grid`, `.page-head`, `.section-head`).
-8. Filas de área (`.areas`, `.area`).
-9. Proyecto destacado (`.feature`).
-10. Contexto en una línea (`.context`).
-11. Filas de datos (`.rows`, `.row`, `.row--3`, `.row--minor`, `.row__*`, `.group`).
-12. Stack (`.stack`), dos columnas con etiqueta (`.split`, `.quote`).
-13. Pie (`.site-footer*`), formulario (`.contact-grid*`, `.form*`).
-14. Ficha (`.facts`), piezas de vídeo (`.pieces`, `.piece*`, `.video-facade*`), muestra de desarrollo (`.dev-banner`, `.sample-box`).
-15. Animación de entrada (`@keyframes rise`, `.rise`, `.js .reveal`).
-16. Responsive (`@media (max-width: 960px)` y `(max-width: 640px)`) y `prefers-reduced-motion`.
+El orden de los `<link>` es parte de la cascada: no lo cambies.
+
+| Orden | Archivo | Contiene | Páginas |
+|---|---|---|---|
+| 1 | `tokens.css` | `:root` claro y oscuro | todas |
+| 2 | `base.css` | fuentes, reset, tipografía, `.sr-only`, `.skip-link` | todas |
+| 3 | `layout.css` | `.wrap`, `.section`, `.page-head`, `.section-head`, `.split`, `.availability` | todas |
+| 4 | `componentes/botones.css` | enlaces, botones, copiar correo | todas |
+| 5 | `componentes/cabecera.css` | cabecera, navegación, botón de tema | las 8 y 404 |
+| 6 | `componentes/pie.css` | pie y bloque de contacto | las 8 y 404 |
+| 7 | `componentes/listas.css` | `.area`, `.feature`, `.context`, `.row`, `.group`, `.facts` | todas menos Contacto |
+| 7 | `componentes/formulario.css` | `.contact-grid`, `.form` | Contacto |
+| 8 | `componentes/piezas.css` | piezas de vídeo | Edición |
+| 8 | `componentes/linea-tiempo.css` | línea de tiempo | Programación, Sobre mí, BatoiLOGIC |
+| 9 | `componentes/paleta.css`, `montaje.css` | paleta y vista de montaje | las 8 y 404 |
+| 10 | `paginas/*.css` | `portada` (hero) · `programacion` (stack, demo) · `sobre-mi` (foto, cita) · `equipo` (despiece) | la suya |
+| 11 | `animaciones.css` | entradas, revelados, View Transitions, movimiento reducido | todas, **la última** |
+
+`youtube.html` solo carga `tokens`, `base`, `layout` y `botones`. Cada archivo lleva dentro, en este orden, sus reglas base, su `:hover`, sus `@media` y su `@media print`. Los estilos de la muestra de vídeo viven en `preview-dev/`.
 
 ### Paleta (tokens)
 
@@ -216,7 +235,7 @@ Una única hoja. Todo el diseño parte de los **tokens de `:root`** (líneas ~34
 | `--clay-deep` | `#8C3B1F` | Acento en hover (botones, enlaces) |
 | `--error` / `--ok` | `#B3261E` / `#2F6B3F` | Avisos del formulario |
 
-**Tema oscuro («Marfil de noche»)**, aprobado el 26-11-2026. Mismos tokens con otros valores: `--ivory #1A1714`, `--bone #231F1B`, `--sand #2E2924`, `--line #3A342E`, `--line-strong #7D746A`, `--charcoal #F1ECE4`, `--stone #B8AFA3`, `--clay #E08A66`, `--clay-deep #EDA27F`, `--error #F2968F`, `--ok #8FC9A0`. Los nombres describen el papel en el tema claro (`--charcoal` es «texto», `--ivory` es «fondo»). El bloque está **repetido dos veces** en `marfil.css` (sistema y elección manual): cambia ambos. Solo se aplica en pantalla. Contrastes calculados sobre `--ivory`/`--bone`/`--sand`: texto y acentos entre 5,48:1 y 15,18:1; borde de control entre 3,14:1 y 3,89:1.
+**Tema oscuro («Marfil de noche»)**, aprobado el 26-11-2026. Mismos tokens con otros valores: `--ivory #1A1714`, `--bone #231F1B`, `--sand #2E2924`, `--line #3A342E`, `--line-strong #7D746A`, `--charcoal #F1ECE4`, `--stone #B8AFA3`, `--clay #E08A66`, `--clay-deep #EDA27F`, `--error #F2968F`, `--ok #8FC9A0`. Los nombres describen el papel en el tema claro (`--charcoal` es «texto», `--ivory` es «fondo»). El bloque está **repetido dos veces** en `tokens.css` (sistema y elección manual): cambia ambos. Solo se aplica en pantalla. Contrastes calculados sobre `--ivory`/`--bone`/`--sand`: texto y acentos entre 5,48:1 y 15,18:1; borde de control entre 3,14:1 y 3,89:1.
 
 Contrastes del tema claro **calculados con fórmula WCAG** (no con herramienta externa), que cumplen AA para texto: carbón/marfil 15,14:1; carbón/hueso 13,75; gris/marfil 6,74; gris/hueso 6,13; gris/arena 5,55; arcilla/marfil 5,31; arcilla/hueso 4,83 (el más ajustado); arcilla oscura/marfil 7,12; marfil/carbón 15,14; borde de control 3,58:1. Si cambias un color, recalcula estas combinaciones.
 
@@ -253,11 +272,11 @@ Tokens: `--dur` (220 ms, hover y foco), `--dur-slow` (420 ms, filas y transició
 
 1. **Entradas al cargar** (CSS puro): `.rise` en cabeceras de página; en la portada, `.mask` (el nombre sube desde una máscara y el punto entra el último) y `.beat` (la frase en dos tiempos, todo por debajo de 1 s); en Edición, `.wipe` (barrido horizontal del título).
 2. **Al hacer scroll:** `.js .reveal` (bloques) y `.js .stagger` (sus hijos entran escalonados; en `.row` y `.area` el filete se dibuja de izquierda a derecha y las listas de funciones entran en cascada).
-3. **Cita de Sobre mí:** `marfil.js` la divide en palabras, que aparecen una sola vez.
-4. **Entre páginas:** View Transitions nativas (`@view-transition`), con fundido, cabecera quieta, subrayado de sección que se desliza y **título compartido**: un acceso con `data-vt-title="destino.html"` dentro de `.area` o `.feature` viaja hasta el `<h1>`. Intervienen el script del `<head>` (`pagereveal`, clases `vt-*`) y el bloque 9 de `marfil.js` (`pageswap`). No funciona con `file://`: hace falta un servidor HTTP. Sin soporte, se navega sin transición.
+3. **Cita de Sobre mí:** `paginas/cita.js` la divide en palabras, que aparecen una sola vez.
+4. **Entre páginas:** View Transitions nativas (`@view-transition`), con fundido, cabecera quieta, subrayado de sección que se desliza y **título compartido**: un acceso con `data-vt-title="destino.html"` dentro de `.area` o `.feature` viaja hasta el `<h1>`. Intervienen el script del `<head>` (`pagereveal`, clases `vt-*`) y `comun/transiciones.js` (`pageswap`). Sin soporte, se navega sin transición.
 5. **Hover y foco:** flechas, nombre y «↗» (`.row__arrow`) en filas con enlace, trazo bajo el campo enfocado, entrada del aviso del formulario.
 
-Todos los `:hover` están en el bloque `@media (hover: hover) and (pointer: fine)` de `marfil.css`: añade ahí los nuevos. `prefers-reduced-motion` anula duraciones y retrasos, desactiva la transición entre páginas y deja todo visible.
+Los `:hover` van en el bloque `@media (hover: hover) and (pointer: fine)` del archivo del componente: añade ahí los nuevos. `prefers-reduced-motion` anula duraciones y retrasos, desactiva la transición entre páginas y deja todo visible.
 
 ### Responsive (ver también §9)
 
@@ -265,13 +284,27 @@ Dos puntos de corte: `max-width: 960px` (tablet) y `max-width: 640px` (móvil). 
 
 ---
 
-## 7. JavaScript — `js/marfil.js`
+## 7. JavaScript — `js/`
 
-Un solo archivo (IIFE, `'use strict'`, ES5 + un `async/await` en el formulario). **No hay librerías.** Bloques:
+Módulos ES nativos (`type="module"`), sin librerías. Estilo ES5 con `import`/`export` (más `async/await` en el formulario). **No hay variables globales:** lo que se comparte se exporta e importa.
 
-1. **Señal de carga:** `document.documentElement.setAttribute('data-ready','1')` al empezar.
+- **Todas las páginas** (y `404.html`) cargan `main.js`, que importa `js/comun/`: `utilidades` (movimiento reducido, avisos para lector de pantalla), `revelado`, `tema`, `correo`, `reloj` (año y hora), `transiciones`, `paleta`, `consola`. Cada `<head>` los declara con `modulepreload`. El orden de los `import` importa: `tema` crea su botón antes que `paleta`.
+- **Cada página**, además, solo lo suyo (`js/paginas/`):
+
+| Módulo | Páginas |
+|---|---|
+| `formulario` | Contacto |
+| `piezas-video` | Edición |
+| `despiece` | Mi equipo |
+| `linea-tiempo` | Programación, Sobre mí, BatoiLOGIC |
+| `demo-silencios` | Programación |
+| `cita` | Sobre mí |
+
+Funciones:
+
+1. **Señal de carga:** `document.documentElement.setAttribute('data-ready','1')` en `main.js`, una vez cargados los módulos comunes.
 2. **Año del pie:** rellena todos los `[data-year]` con el año actual.
-3. **Revelado al hacer scroll** (los `.stagger` y la cita van en el bloque 8): `IntersectionObserver` (umbral 0,12, margen inferior −8 %) sobre `.reveal`, que añade `.is-in` una sola vez. Si hay `prefers-reduced-motion` o no existe `IntersectionObserver`, marca todo como visible.
+3. **Revelado al hacer scroll** (`revelado.js`, que también escalona los `.stagger`): `IntersectionObserver` (umbral 0,12, margen inferior −8 %) sobre `.reveal`, que añade `.is-in` una sola vez. Si hay `prefers-reduced-motion` o no existe `IntersectionObserver`, marca todo como visible.
 4. **Vídeo bajo demanda:** para cada `a.video-facade[href]` cuyo enlace sea un vídeo de TikTok (`tiktok.com/@usuario/video/ID`) o de YouTube (`watch?v=ID`, `youtu.be/ID`, `shorts/ID`), añade `role="button"`; al hacer clic (o pulsar **Espacio**; **Enter** ya activa el enlace) sustituye la «fachada» por un `<iframe>` (`tiktok.com/player/v1/<ID>` o `youtube-nocookie.com/embed/<ID>`), con `title` (de `data-title`), `allow`, `allowFullscreen`, `referrerPolicy` y le da foco. Dentro de `.piece` añade además `.piece__link` («Ver en …») y `.piece__note` («Al reproducir se carga …, que puede usar cookies.»). **No se pide nada a la plataforma hasta que el visitante lo pide** (sin scripts externos); sin JS, la fachada es un enlace al vídeo.
 5. **Formulario de contacto** (`#contact-form`, aviso en `#form-aviso`, botón `#form-submit-btn`):
    - Honeypots `name="website"` y `name="web"` (si alguno viene relleno, simula éxito sin enviar).
@@ -290,26 +323,26 @@ Un solo archivo (IIFE, `'use strict'`, ES5 + un `async/await` en el formulario).
 7. **Copiar correo:** envuelve cada `.site-footer__mail` / `.contact-mail` en `.mail-copy` y añade `.copy-btn` (estados `idle`/`ok`/`error` y aviso para lectores de pantalla).
 8. **Hora local:** «Banyeres de Mariola, HH:MM» (`Europe/Madrid`) en `.site-footer__bottom`.
 
-9. **Filas escalonadas y cita por palabras** (bloque 8 del archivo).
-10. **Título compartido entre páginas** (bloque 9 del archivo).
-11. **Línea de tiempo** (bloque 10): en las páginas con dos o más `<section id="sec-…" data-clip="Nombre">` (`dev`, `about`, `batoilogic`) inserta `nav.timeline` bajo la cabecera. Cada clip mide en proporción a su sección y enlaza a ella; muestra la sección actual y un cabezal. Con el foco dentro, J y L van a la anterior o siguiente. En móvil (≤640) es una raya fija de 3 px, solo informativa (`inert`). No muestra tiempos ni duraciones.
-12. **Paleta de comandos** (bloque 11): `<dialog>` que se abre con Ctrl+K / ⌘K o con `.palette-toggle` en la cabecera. Ir a páginas y secciones, copiar correo, descargar el CV, cambiar tema, abrir GitHub o LinkedIn (solo esas dos redes). Una página nueva se añade a mano a la lista `commands`. Sus rutas se resuelven desde la raíz del sitio (según la ruta de `marfil.js`), para que funcionen en `404.html`.
+9. **Filas escalonadas** (`revelado.js`) y **cita por palabras** (`cita.js`).
+10. **Título compartido entre páginas** (`transiciones.js`).
+11. **Línea de tiempo** (`linea-tiempo.js`): en las páginas con dos o más `<section id="sec-…" data-clip="Nombre">` (`dev`, `about`, `batoilogic`) inserta `nav.timeline` bajo la cabecera. Cada clip mide en proporción a su sección y enlaza a ella; muestra la sección actual y un cabezal. Con el foco dentro, J y L van a la anterior o siguiente. En móvil (≤640) es una raya fija de 3 px, solo informativa (`inert`). No muestra tiempos ni duraciones.
+12. **Paleta de comandos** (`paleta.js`): `<dialog>` que se abre con Ctrl+K / ⌘K o con `.palette-toggle` en la cabecera. Ir a páginas y secciones, copiar correo, descargar el CV, cambiar tema, abrir GitHub o LinkedIn (solo esas dos redes). Una página nueva se añade a mano a la lista `commands`. Sus rutas se resuelven desde la raíz del sitio (según la ruta de `paleta.js`), para que funcionen en `404.html`.
 
 El formulario, además, enfoca el campo que falla (`aria-invalid` + `aria-describedby`) y muestra «Enviado ✓» antes de la espera.
 
-13. **Demo «cortar silencios»** (bloque 12): se añade a la fila con `data-demo="silencios"` de `dev.html`. Es una **ilustración** marcada como tal; solo representa lo que hace el script (detectar silencios con FFmpeg y unir el resto). No añadas cifras de ahorro.
-14. **Consola y Konami** (bloque 13): saludo con el correo de contacto y el GitHub y, con ↑↑↓↓←→←→BA, una «vista de montaje» (rejilla de 12 columnas y márgenes de seguridad). Se cierra con Esc; se ignora al escribir o con la paleta abierta.
-15. **Despiece de la cámara** (bloque 14, `equipo.html`): `figure.despiece` en la cabecera de la página. Sin tarjeta: bordes difuminados con `mask-image`; hay **una versión del vídeo por tema** (`despiece-*` y `despiece-oscuro-*`); en claro, `multiply` sobre el marfil; en oscuro, `brightness(0.91)` iguala el fondo del vídeo (decodifica algo más claro) con `#1A1714`; medir píxeles si cambia el vídeo o el color (tokens `--despiece-*`, repetidos en los dos bloques del tema oscuro). `.despiece__card` es una ventana que recorta las 20 filas superiores del vídeo; en una columna (≤960) la cámara montada sube un 21,2 % (`--sube`, `--p`), que se retira antes del 40 % del avance. El HTML lleva una imagen por tema (`<picture>` con `loading="lazy"`: la oculta no se descarga); con JS se añade encima un `<video>` sin reproducción, cuya posición sigue al scroll acercándose por pasos, y la sección recibe `.is-scrubbing`: su `.wrap` queda `sticky` durante `--recorrido` (600 px; 900 px en ≤960) y después la página sigue normal. El `.wrap` necesita `background: var(--ivory)`: sin él, `sticky` aísla la mezcla y aparece un rectángulo blanco. Con menos de 560 px de alto no se fija. Se descarga solo el vídeo del tema activo, al cargar la página con el navegador libre; solo hay un `<video>` en la página: al cambiar de tema se destruye (con su descarga) y, 200 ms después del último cambio, se crea el del tema activo en el mismo punto (por avance, no por segundos: tienen 121 y 122 fotogramas). Con `prefers-reduced-motion` no se descarga ni se fija nada y se ve la imagen final del tema activo; sin JS queda la imagen inicial; si el vídeo falla, se quita y deja de fijarse. **WebM primero y MP4 de respaldo**: los WebM muestran una franja de color (rosa el claro, verde el oscuro) en las filas 0–10 al decodificarse por GPU, oculta por el recorte de la ventana; si se cambia el recorte, volver a comprobarlo. La lente oscura sube hasta la fila 50 a mitad del recorrido (la clara, hasta la 202). Si se regenera el vídeo: 720×1180, sin audio, un fotograma clave cada 6, y actualizar sus dos WebP y medir de nuevo hasta dónde llegan las piezas.
+13. **Demo «cortar silencios»** (`demo-silencios.js`): se añade a la fila con `data-demo="silencios"` de `dev.html`. Es una **ilustración** marcada como tal; solo representa lo que hace el script (detectar silencios con FFmpeg y unir el resto). No añadas cifras de ahorro.
+14. **Consola y Konami** (`consola.js`): saludo con el correo de contacto y el GitHub y, con ↑↑↓↓←→←→BA, una «vista de montaje» (rejilla de 12 columnas y márgenes de seguridad). Se cierra con Esc; se ignora al escribir o con la paleta abierta.
+15. **Despiece de la cámara** (`despiece.js`, `equipo.html`): `figure.despiece` en la cabecera de la página. Sin tarjeta: bordes difuminados con `mask-image`; hay **una versión del vídeo por tema** (`despiece-*` y `despiece-oscuro-*`); en claro, `multiply` sobre el marfil; en oscuro, `brightness(0.91)` iguala el fondo del vídeo (decodifica algo más claro) con `#1A1714`; medir píxeles si cambia el vídeo o el color (tokens `--despiece-*`, repetidos en los dos bloques del tema oscuro). `.despiece__card` es una ventana que recorta las 20 filas superiores del vídeo; en una columna (≤960) la cámara montada sube un 21,2 % (`--sube`, `--p`), que se retira antes del 40 % del avance. El HTML lleva una imagen por tema (`<picture>` con `loading="lazy"`: la oculta no se descarga); con JS se añade encima un `<video>` sin reproducción, cuya posición sigue al scroll acercándose por pasos, y la sección recibe `.is-scrubbing`: su `.wrap` queda `sticky` durante `--recorrido` (600 px; 900 px en ≤960) y después la página sigue normal. El `.wrap` necesita `background: var(--ivory)`: sin él, `sticky` aísla la mezcla y aparece un rectángulo blanco. Con menos de 560 px de alto no se fija. Se descarga solo el vídeo del tema activo, al cargar la página con el navegador libre; solo hay un `<video>` en la página: al cambiar de tema se destruye (con su descarga) y, 200 ms después del último cambio, se crea el del tema activo en el mismo punto (por avance, no por segundos: tienen 121 y 122 fotogramas). Con `prefers-reduced-motion` no se descarga ni se fija nada y se ve la imagen final del tema activo; sin JS queda la imagen inicial; si el vídeo falla, se quita y deja de fijarse. **WebM primero y MP4 de respaldo**: los WebM muestran una franja de color (rosa el claro, verde el oscuro) en las filas 0–10 al decodificarse por GPU, oculta por el recorte de la ventana; si se cambia el recorte, volver a comprobarlo. La lente oscura sube hasta la fila 50 a mitad del recorrido (la clara, hasta la 202). Si se regenera el vídeo: 720×1180, sin audio, un fotograma clave cada 6, y actualizar sus dos WebP y medir de nuevo hasta dónde llegan las piezas.
 
 Los controles de 6 a 8, la línea de tiempo, la paleta y la demo se crean con JS (no están en el HTML): sin JS no aparecen botones muertos.
 
 ### Script inline del `<head>` y degradación
 
-Cada página incluye un `<script>` en el `<head>` que añade la clase `js` a `<html>`, aplica el tema guardado (`data-theme`, antes de pintar para evitar destellos) y, tras 3 s, añade `reveal-fallback` si `data-ready` no se ha puesto (por si `marfil.js` falla): esa clase fuerza `.reveal` y `.stagger` a visibles. El script del `<head>` también recibe la transición entre páginas (`pagereveal`). Resultado: **el contenido principal siempre se ve**, con o sin JS.
+Cada página incluye un `<script>` en el `<head>` que añade la clase `js` a `<html>`, aplica el tema guardado (`data-theme`, antes de pintar para evitar destellos) y, tras 3 s, añade `reveal-fallback` si `data-ready` no se ha puesto (por si el JS falla): esa clase fuerza `.reveal` y `.stagger` a visibles. El script del `<head>` también recibe la transición entre páginas (`pagereveal`). Resultado: **el contenido principal siempre se ve**, con o sin JS.
 
 ### Estadísticas (GoatCounter)
 
-Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 8 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de `marfil.js`. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página. La línea final del pie dice «Estadísticas sin cookies.» (las 8 páginas y `404.html`): si cambian las estadísticas, revisa que siga siendo cierto.
+Sin cookies, código `joanferre`; panel en `https://joanferre.goatcounter.com`. Las 8 páginas activas y `404.html` cargan `https://gc.zgo.at/count.js` (`async`) justo después de los módulos. `youtube.html` no, para no contar dos veces. El script de GoatCounter no cuenta las visitas desde `localhost` ni `file://`. Una página nueva debe incluirlo. Es el único script de terceros que se carga al abrir una página. La línea final del pie dice «Estadísticas sin cookies.» (las 8 páginas y `404.html`): si cambian las estadísticas, revisa que siga siendo cierto.
 
 ### Lo que NO hay
 
@@ -349,11 +382,11 @@ Decisiones deducibles del código y acordadas con Joan:
 |---|---|
 | `fonts/*.woff2` (4) + `OFL-*.txt` | En uso (Bricolage e Inter; licencias incluidas) |
 | `images/favicon/*` | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png` enlazados en el `<head>`; los `android-chrome-*` no se referencian |
-| `images/profile.webp` | Foto de Joan (800×800, sin EXIF/GPS). Visible solo en Sobre mí, sin recorte; también es el `image` del JSON-LD. Al sustituirla, convertir a WebP (máx. ~150 KB) y comprobar que no lleve metadatos; el PNG queda fuera de git |
+| `images/perfil/profile.webp` | Foto de Joan (800×800, sin EXIF/GPS). Visible solo en Sobre mí, sin recorte; también es el `image` del JSON-LD. Al sustituirla, convertir a WebP (máx. ~150 KB) y comprobar que no lleve metadatos; el PNG queda fuera de git |
 | Vídeos de piezas | Ninguno en el repositorio. Se incrustan desde fuera (hoy TikTok; previsto pasar a YouTube) |
-| `images/piezas/munich.webp`, `motor.webp`, `vuelo.webp` | Pósters verticales (810×1440) de las tres piezas, hechos por Joan |
+| `images/video/munich.webp`, `motor.webp`, `vuelo.webp` | Pósters verticales (810×1440) de las tres piezas, hechos por Joan |
 | `images/equipo/despiece-web.mp4` / `.webm`, `despiece-inicio.webp`, `despiece-final.webp` y sus equivalentes `despiece-oscuro-*` (fondo `#1C1815`) | Despiece de la cámara generado con IA por Joan (Kling), 720×1180, sin audio y recortado para quitar la marca de agua. El original `despiece.mp4` queda fuera de git |
-| `banner_linkedin/…v5.html` | Página independiente (no enlazada) para exportar un banner PNG de 1584×396 |
+| `_herramientas/banner_linkedin_joan_v5.html` | Página independiente (no enlazada) para exportar un banner PNG de 1584×396 |
 
 El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, la foto de Joan, los pósters de las piezas y el despiece de la cámara.
 
@@ -374,12 +407,12 @@ El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, l
 ## 12. Convenciones de código
 
 - **Nombres de clase:** minúsculas con guiones; patrón BEM ligero `bloque__elemento` y `bloque--variante` (`.row__desc`, `.row--3`, `.site-footer__mail`, `.piece--v`).
-- **Estilos en línea:** evitarlos. Quedan unos pocos de ajuste de margen (`contact.html`, `batoilogic.html`, `video.html`); la excepción legítima es `style="--ratio: …"` en `.piece__stage`. Si un patrón se repite, crea una clase en `marfil.css`.
+- **Estilos en línea:** evitarlos. Quedan unos pocos de ajuste de margen (`contact.html`, `batoilogic.html`, `video.html`); la excepción legítima es `style="--ratio: …"` en `.piece__stage`. Si un patrón se repite, crea una clase en el CSS que corresponda (§6).
 - **Colores, tamaños, espaciados y radios:** siempre mediante tokens (`var(--…)`), nunca valores sueltos.
 - **Rutas:** relativas; en `preview-dev/` las rutas llevan `../`.
 - **HTML semántico y accesible:** un `<h1>`, secciones con `aria-labelledby`, `aria-current` en la navegación, `alt` en imágenes (decorativas: `alt=""`).
-- **JavaScript:** vanilla ES5-compatible dentro de la IIFE de `marfil.js`; sin dependencias; todo debe degradar sin JS.
-- **Comentarios:** en español; los bloques de `marfil.css` y `marfil.js` están separados con cabeceras `/* ── Nombre ── */`.
+- **JavaScript:** módulos ES nativos con estilo ES5; sin dependencias ni globales compartidas; todo debe degradar sin JS.
+- **Comentarios:** en español; los bloques de CSS se separan con cabeceras `/* ── Nombre ── */`.
 - **Textos:** español, sin lenguaje inflado ni cifras de impacto; en pasado para experiencias finalizadas. Mantén los nombres reales («BatoiLOGIC», «Ondulados del Papel»).
 
 ---
@@ -395,7 +428,7 @@ Solo se toca `ahora.html` (hay un comentario arriba que lo recuerda):
 Cambia la fecha solo si el contenido se ha revisado. No hace falta tocar sitemap, pie ni paleta.
 
 ### Disponibilidad para encargos de vídeo
-La etiqueta «Disponible para encargos de edición de vídeo» está en `video.html` y `contact.html` (`<p class="availability">`), no en la portada (decisión de Joan). **Se quita cambiando una sola línea** en `:root` de `css/marfil.css`: `--disponibilidad: block;` → `none`. Para volver a mostrarla, `block`. Con `none` no se ve, pero el texto sigue en el código fuente.
+La etiqueta «Disponible para encargos de edición de vídeo» está en `video.html` y `contact.html` (`<p class="availability">`), no en la portada (decisión de Joan). **Se quita cambiando una sola línea** en `:root` de `css/tokens.css`: `--disponibilidad: block;` → `none`. Para volver a mostrarla, `block`. Con `none` no se ve, pero el texto sigue en el código fuente.
 
 ### Añadir un proyecto de programación (`dev.html`)
 Añade un `<li class="row">` dentro del `<ul class="rows">` del grupo adecuado, con: `<h4 class="row__name">`, `<p class="row__desc">`, `<span class="row__tech">` y `<a class="row__link link" … aria-label="X en GitHub">GitHub ↗</a>`. Antes de escribir la descripción, **revisa el repositorio real** (README, manifiestos, código) y no copies afirmaciones promocionales. No añadas contadores de proyectos. Solo crea una ficha propia (como `batoilogic.html`) si hay contenido real suficiente.
@@ -403,8 +436,8 @@ Añade un `<li class="row">` dentro del `<ul class="rows">` del grupo adecuado, 
 ### Añadir una pieza de vídeo (`video.html`)
 1. Copia el `<article class="piece">` existente dentro de `.pieces` y rellena: enlace del vídeo, título (también en `data-title` y en el texto `.sr-only`), póster, contexto, «Mi papel» y, **solo si están confirmadas**, «Herramientas».
 2. Formato: `piece--h` (horizontal, por defecto 16:9) o `piece--v` (vertical, 9:16). Otra proporción: `style="--ratio: 4 / 5"` en `.piece__stage`. El vídeo **no se recorta** (el escenario adopta su proporción; el póster usa `object-fit: contain`).
-3. La fachada es un `<a class="video-facade" href="URL del vídeo" data-title="…">`: la plataforma sale del `href` (§7). No cargues el reproductor al abrir la página. El enlace «Ver en…» y el aviso de cookies los crea `marfil.js`: no los escribas en el HTML.
-4. El póster lo elige o lo hace Joan (nunca stock ni miniaturas antiguas sin su aprobación). Va en `images/piezas/` como WebP optimizado; el PNG original queda fuera de git.
+3. La fachada es un `<a class="video-facade" href="URL del vídeo" data-title="…">`: la plataforma sale del `href` (§7). No cargues el reproductor al abrir la página. El enlace «Ver en…» y el aviso de cookies los crea el JS: no los escribas en el HTML.
+4. El póster lo elige o lo hace Joan (nunca stock ni miniaturas antiguas sin su aprobación). Va en `images/video/` como WebP optimizado; el PNG original queda fuera de git.
 5. No publiques tarjetas vacías ni «próximamente». El destacado de la portada se deja para cuando haya más piezas (decisión de Joan; hay un comentario que marca el sitio).
 6. **Antes de publicar vídeos reales hay que revisar** qué muestra el reproductor de un tercero (por ejemplo el nombre del canal que lo aloja): no se puede prometer que oculte la identidad del canal. Y comprobar que la música no provoque bloqueos en la versión incrustada.
 7. El vídeo largo de prueba **no** es una pieza terminada: no incorporarlo hasta que Joan lo confirme.
@@ -421,28 +454,29 @@ Después, retira esa pieza de la excepción de TikTok de §2 y actualiza §5, §
 
 ### Añadir una página o sección
 - Copia el esqueleto de una página existente (cabecera, `skip-link`, `main#contenido`, pie), actualiza `<title>`, `description`, `aria-current` y la navegación **en todas las páginas**.
+- Mantén las hojas de estilo en el orden de §6, los `modulepreload` y `js/main.js`; añade solo los módulos de `js/paginas/` que use y su entrada en `commands` (`js/comun/paleta.js`).
 - Reutiliza componentes: `.page-head` (entrada), `.section`/`.section--tight`, `.section-head`, `.rows`, `.split`, `.feature`, `.areas`. Una sección nueva = `<section class="section" aria-labelledby="…"><div class="wrap">…</div></section>`.
 - Añade `class="reveal"` solo a bloques de contenido (no a todo); el hero usa `.rise`.
 - Respeta las rutas relativas y, si la URL es nueva, no asumas URLs sin extensión.
 
 ### Modificar estilos
-- Cambia primero el **token** (no el valor en el componente). Si hace falta un nuevo componente, añádelo a `marfil.css` en la sección correspondiente, con `var(--…)` y su comportamiento en los dos `@media`.
+- Cambia primero el **token** (no el valor en el componente). Si hace falta un nuevo componente, añádelo al archivo de `css/componentes/` o `css/paginas/` que corresponda (§6), con `var(--…)` y su comportamiento en los dos `@media`.
 - No introduzcas más colores de acento, sombras, degradados ni efectos.
 - Tras cualquier cambio de color, **recalcula los contrastes** de las combinaciones usadas.
 
 ### Crear animaciones o interacciones
 - Máximo pocas y con función clara. Usa `--dur`/`--ease`, anima solo `opacity`/`transform`, y añade siempre el comportamiento con `prefers-reduced-motion` (el bloque global ya reduce a ~0 las transiciones; revisa que no dependas de ellas).
 - Prohibido: cursor personalizado, scroll secuestrado, sonido o vídeo automáticos, retrasos artificiales al navegar, información importante solo disponible en hover.
-- Si es una función nueva en JS, añade un bloque numerado dentro de la IIFE de `marfil.js` y garantiza que sin JS el contenido siga visible.
+- Si es una función nueva en JS, crea un módulo en `js/comun/` (impórtalo en `main.js` y añade su `modulepreload`) o en `js/paginas/` (con su `<script type="module">`) y garantiza que sin JS el contenido siga visible.
 
 ### Cuidar el formulario
-No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `email`, `asunto`, `mensaje`, `website`, `web`), ni los IDs `contact-form`, `form-aviso`, `form-submit-btn`, `form-correo`, `mensaje-contador` y `<campo>-error` sin actualizar `marfil.js` a la vez.
+No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `email`, `asunto`, `mensaje`, `website`, `web`), ni los IDs `contact-form`, `form-aviso`, `form-submit-btn`, `form-correo`, `mensaje-contador` y `<campo>-error` sin actualizar `js/paginas/formulario.js` a la vez.
 
 ---
 
 ## 14. Archivos de apoyo
 
-- **`preview-dev/edicion-componente.html`:** muestra de desarrollo del componente de vídeo (recuadros 16:9 y 9:16 marcados como «muestra», banner superior, `noindex`). Está en `.gitignore`, **no forma parte de la versión publicable**. Enlaza `../css/marfil.css` y `../js/marfil.js`.
+- **`preview-dev/edicion-componente.html`:** muestra de desarrollo del componente de vídeo (recuadros 16:9 y 9:16 marcados como «muestra», banner superior, `noindex`). Está en `.gitignore`, **no forma parte de la versión publicable**. Enlaza las hojas de `../css/` y `../js/main.js` + `../js/paginas/piezas-video.js`.
 - **`.review/`:** capturas de revisión (ignorada por git).
 - **Diseño anterior:** el 27-11-2026, con el OK de Joan, se borraron su CSS (`style`, `components`, `pages`, `animations`), su JS (`main`, `nav`) y las 5 miniaturas de `images/thumbnails/`. Solo quedan en el historial de git.
 - `youtube.html` debe seguir siendo solo una redirección; no restaurar su contenido anterior.
@@ -470,6 +504,6 @@ No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `emai
 - Selección final y datos de contribución de algunos proyectos (en especial los de equipo); posibles demos y capturas.
 - Versión en inglés (otra fase).
 
-LinkedIn público: `https://www.linkedin.com/in/joan-ferre-vano` (confirmado por Joan). Zona pulsable mínima de 24 px en enlaces sueltos (regla `padding-block` en `marfil.css`).
+LinkedIn público: `https://www.linkedin.com/in/joan-ferre-vano` (confirmado por Joan). Zona pulsable mínima de 24 px en enlaces sueltos (regla `padding-block` en `componentes/botones.css`).
 
 Cuando Joan envíe materiales: incorpora solo lo suficientemente definido, pregunta únicamente por ambigüedades que afecten al resultado, y no bloquees un contenido confirmado porque falte otro independiente.

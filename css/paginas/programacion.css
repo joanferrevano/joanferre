@@ -1,0 +1,34 @@
+/* ── Stack ───────────────────────────────────────────────────── */
+.stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--s-7); }
+.stack dt { margin-bottom: var(--s-3); }
+.stack dd ul { display: grid; gap: var(--s-2); }
+.stack li { padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+
+/* ── Demo «cortar silencios» (ilustración, en dev.html) ──────── */
+.silence { grid-column: 2 / -1; display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+.silence__track { position: relative; height: 3.5rem; }
+.silence__clip, .silence__gap { position: absolute; top: 0; bottom: 0; }
+.silence__clip {
+  background: var(--sand); color: var(--stone); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+.silence__clip svg { width: 100%; height: 100%; }
+.silence__gap { transition: opacity var(--dur) var(--ease); }
+.silence__gap::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dotted var(--line-strong); }
+.silence.is-cut .silence__clip { transform: translateX(var(--shift)); }
+.silence.is-cut .silence__gap { opacity: 0; }
+.silence__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.silence__controls .btn { min-width: 12.5rem; font-size: var(--fs-small); }
+.silence__note { flex: 1 1 16rem; font-size: var(--fs-meta); color: var(--stone); }
+
+@media (max-width: 960px) {
+  .silence { grid-column: 1 / -1; }
+  .stack { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .stack { grid-template-columns: 1fr; }
+}
+
+@media print { .silence { display: none; } }

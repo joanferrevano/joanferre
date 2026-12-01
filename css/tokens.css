@@ -1,0 +1,94 @@
+/* Sistema «Marfil»: ÚNICO sitio de los tokens (color, tipografía, espaciado,
+   anchos, radios y tiempos). Todo el diseño parte de aquí. */
+
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  /* Color */
+  --ivory:        #FAF7F2;  /* fondo general */
+  --bone:         #F1ECE4;  /* superficies: proyecto destacado, escenario de vídeo */
+  --sand:         #E8E1D6;  /* hover de filas y superficies */
+  --line:         #DDD5C8;  /* divisores decorativos */
+  --line-strong:  #8A8176;  /* contornos de controles y subrayado de enlaces (≥3:1) */
+  --charcoal:     #24201C;  /* texto principal, títulos, botón primario */
+  --stone:        #5E564D;  /* texto secundario y metadatos */
+  --clay:         #A94A2A;  /* único acento: foco, estado actual, hover de enlaces */
+  --clay-deep:    #8C3B1F;  /* acento en hover */
+  --error:        #B3261E;
+  --ok:           #2F6B3F;
+
+  /* Tipografía */
+  --font-display: 'Bricolage Grotesque', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-text:    'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --fs-hero:  clamp(3.5rem, 11.5vw, 9.25rem);
+  --fs-h1:    clamp(2.75rem, 7vw, 5.5rem);
+  --fs-area:  clamp(2.25rem, 6vw, 4.75rem);
+  --fs-h2:    clamp(1.75rem, 3.6vw, 2.75rem);
+  --fs-h3:    clamp(1.25rem, 2vw, 1.5rem);
+  --fs-lead:  clamp(1.25rem, 2.2vw, 1.75rem);
+  --fs-body:  1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-meta:  0.8125rem;
+
+  /* Espaciado (escala de 4 px) */
+  --s-1: 0.25rem; --s-2: 0.5rem;  --s-3: 0.75rem; --s-4: 1rem;
+  --s-5: 1.5rem;  --s-6: 2rem;    --s-7: 3rem;    --s-8: 4rem;
+  --s-9: 6rem;    --s-10: 8rem;
+  --section: clamp(4rem, 9vw, 8rem);   /* separación vertical entre secciones */
+
+  /* Anchos */
+  --w-page:   1200px;
+  --w-text:   62ch;
+  --gutter:   clamp(1.25rem, 4vw, 3rem);
+
+  /* Radios */
+  --r-s: 8px; --r-m: 12px; --r-l: 24px;
+
+  /* Movimiento */
+  --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);   /* hover, foco y revelados */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* entradas con máscara */
+  --dur:       220ms;   /* hover y foco */
+  --dur-slow:  420ms;   /* filas, transición entre páginas */
+  --dur-enter: 600ms;   /* entradas al cargar y filetes */
+  --stagger:    60ms;   /* separación entre elementos escalonados */
+
+  /* Etiqueta «Disponible para encargos de edición de vídeo»:
+     block = visible · none = oculta */
+  --disponibilidad: block;
+
+  /* Despiece de la cámara (valores del tema claro) */
+  --despiece-mezcla: multiply;
+  --despiece-filtro: brightness(1.07);   /* lleva el fondo del vídeo a blanco */
+  --despiece-claro:  block;              /* qué versión se muestra */
+  --despiece-oscuro: none;
+}
+
+/* ── Tema oscuro («Marfil de noche») ─────────────────────────────
+   Mismos tokens con otros valores. El bloque está repetido a propósito:
+   el primero sigue al sistema (funciona sin JS) y el segundo es la
+   elección manual. Si cambias un valor, cámbialo en los dos.
+   Solo en pantalla: al imprimir se usa siempre el tema claro. */
+:root { color-scheme: light; }
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ivory: #1A1714; --bone: #231F1B; --sand: #2E2924;
+    --line: #3A342E;  --line-strong: #7D746A;
+    --charcoal: #F1ECE4; --stone: #B8AFA3;
+    --clay: #E08A66; --clay-deep: #EDA27F;
+    --error: #F2968F; --ok: #8FC9A0;
+    --despiece-mezcla: normal; --despiece-filtro: brightness(0.91); --despiece-claro: none; --despiece-oscuro: block;
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ivory: #1A1714; --bone: #231F1B; --sand: #2E2924;
+    --line: #3A342E;  --line-strong: #7D746A;
+    --charcoal: #F1ECE4; --stone: #B8AFA3;
+    --clay: #E08A66; --clay-deep: #EDA27F;
+    --error: #F2968F; --ok: #8FC9A0;
+    --despiece-mezcla: normal; --despiece-filtro: brightness(0.91); --despiece-claro: none; --despiece-oscuro: block;
+  }
+}

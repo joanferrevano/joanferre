@@ -1,0 +1,80 @@
+/* ── Despiece de la cámara (equipo.html) ─────────────────────── */
+/* La cámara flota sobre la página: sin tarjeta y con los bordes del vídeo
+   difuminados. Hay una versión del vídeo por tema. Claro: se aclara su fondo
+   y se multiplica sobre el marfil, que así queda igual que la página. Oscuro:
+   brightness(0.91) iguala su fondo, algo más claro, con el de la página.
+   La ventana (.despiece__card) recorta las 20 filas superiores del vídeo
+   (720×1180): los WebM tienen ahí una franja de color (filas 0–10) y la lente
+   oscura sube hasta la 50. Su ancho se limita por el alto disponible. */
+/* sticky aísla la mezcla: el bloque necesita su propio fondo para multiply */
+.page-head--despiece .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); align-items: center; background: var(--ivory); }
+.despiece {
+  position: relative; justify-self: center;
+  width: min(100%, 30rem, (100vh - 7rem) * 0.621);
+  width: min(100%, 30rem, (100svh - 7rem) * 0.621);
+}
+.despiece__card {
+  --p: 0;        /* avance del despiece (0–1); lo mueve despiece.js */
+  --sube: 0%;    /* cuánto sube la cámara montada (solo en una columna) */
+  position: relative; aspect-ratio: 720 / 1160; overflow: hidden;
+  mix-blend-mode: var(--despiece-mezcla);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 13%, #000 87%, transparent),
+    linear-gradient(to bottom, transparent, #000 2.5%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 13%, #000 87%, transparent),
+    linear-gradient(to bottom, transparent, #000 2.5%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+.despiece__card img, .despiece__card video {
+  position: absolute; left: 0; top: -1.724%; width: 100%; height: auto; aspect-ratio: 720 / 1180;
+  filter: var(--despiece-filtro);
+  /* la subida se retira antes del 40 %, cuando las piezas llegan arriba */
+  transform: translateY(calc(var(--sube) * -1 * max(0, 1 - var(--p) * 2.5)));
+}
+.despiece__claro { display: var(--despiece-claro); }
+.despiece__oscuro { display: var(--despiece-oscuro); }
+.despiece__card video { opacity: 0; pointer-events: none; }
+.despiece__card video.is-ready { opacity: 1; }
+/* Con JS y movimiento: la cabecera se queda quieta mientras se despieza.
+   El ::after es el recorrido extra; el scroll sigue siendo el de siempre.
+   En ventanas muy bajas no cabría, y no se fija. */
+@media screen and (min-height: 560px) {
+  .page-head--despiece.is-scrubbing { --recorrido: 600px; padding-block: 0; }
+  .page-head--despiece.is-scrubbing::after { content: ''; display: block; height: var(--recorrido); }
+  .page-head--despiece.is-scrubbing .wrap {
+    position: sticky; top: calc(4.5rem + 1px); align-content: center;
+    height: calc(100vh - 4.5rem - 1px);
+    height: calc(100svh - 4.5rem - 1px);
+  }
+}
+
+/* Clics seguidos: con multiply, la selección se veía como un rectángulo rojo */
+.despiece { -webkit-user-select: none; user-select: none; }
+
+@media (max-width: 960px) {
+  .page-head--despiece .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .despiece { width: min(100%, 30rem, (100vh - 24rem) * 0.621); width: min(100%, 30rem, (100svh - 24rem) * 0.621); }
+  .despiece__card { --sube: 21.2%; }
+}
+
+@media (max-width: 640px) {
+  /* despiece: texto compacto para que la cámara quepa entera */
+  .page-head--despiece .eyebrow { margin-bottom: var(--s-2); }
+  .page-head--despiece .lead { margin-top: var(--s-3); }
+  .despiece { width: min(100%, 30rem, (100vh - 12rem) * 0.621); width: min(100%, 30rem, (100svh - 12rem) * 0.621); }
+}
+
+/* en móvil la cabecera de la web no es fija: la cámara se queda arriba del todo */
+@media screen and (max-width: 640px) and (min-height: 560px) {
+  .page-head--despiece.is-scrubbing .wrap { top: 0; height: 100vh; height: 100svh; align-content: start; padding-top: var(--s-4); }
+}
+@media screen and (max-width: 960px) and (min-height: 560px) {
+  .page-head--despiece.is-scrubbing { --recorrido: 900px; }
+  .page-head--despiece.is-scrubbing .wrap { align-content: start; padding-top: var(--s-4); }
+}
+
+/* ventanas muy bajas (móvil apaisado): tamaño fijo, sin depender del alto */
+@media screen and (max-height: 559px) {
+  .despiece { width: min(100%, 18rem); }

@@ -1,0 +1,60 @@
+/* ── Piezas de vídeo (componente reutilizable) ───────────────────
+   Una pieza = un <article class="piece"> con escenario + texto.
+   Formato: .piece--h (horizontal, por defecto) · .piece--v (vertical).
+   Otro formato: añade style="--ratio: 4 / 5" en .piece__stage.
+   El vídeo nunca se recorta: el escenario adopta su proporción. */
+.pieces { display: grid; gap: clamp(4rem, 9vw, 8rem); }
+.piece { display: grid; gap: var(--s-6); }
+.piece__stage {
+  --ratio: 16 / 9;
+  position: relative; width: 100%; aspect-ratio: var(--ratio);
+  background: var(--bone); border-radius: var(--r-l); overflow: hidden;
+}
+.piece__body { display: grid; gap: var(--s-4); align-content: start; }
+.piece__title { font-size: var(--fs-h2); }
+.piece__facts { display: grid; gap: var(--s-4); margin-top: var(--s-3); }
+.piece__facts dt { margin-bottom: var(--s-1); }
+.piece--h .piece__body { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-4); }
+.piece--h .piece__head { grid-column: 1 / span 5; display: grid; gap: var(--s-3); align-content: start; }
+.piece--h .piece__facts { grid-column: 7 / span 6; margin-top: 0; }
+.piece--v { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--s-8); align-items: start; }
+.piece--v .piece__stage { --ratio: 9 / 16; }
+.piece--v .piece__body { padding-top: var(--s-3); }
+/* más abajo que el centro, para no tapar el rótulo de la portada;
+   si una portada lo pide: style="--play-y: …" en .piece__stage */
+.piece--v .video-facade__play { top: var(--play-y, 18%); }
+.piece__link { justify-self: start; padding-block: var(--s-1); }
+.piece--h .piece__link { grid-column: 1 / -1; }
+.piece__note { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--stone); }
+
+.video-facade {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: grid; place-items: center; padding: 0; border: 0; background: transparent;
+  color: var(--ivory); text-decoration: none;
+}
+.video-facade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.video-facade__play {
+  position: relative; display: grid; place-items: center;
+  width: 4.5rem; height: 4.5rem; border-radius: 50%;
+  background: var(--charcoal); color: var(--ivory);
+  transition: transform var(--dur) var(--ease), background-color var(--dur);
+}
+.video-facade:focus-visible .video-facade__play { transform: scale(1.06); background: var(--clay-deep); }
+.video-facade:focus-visible { outline-offset: -6px; border-radius: var(--r-l); }
+
+.piece__stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .video-facade:hover .video-facade__play { transform: scale(1.06); background: var(--clay-deep); }
+}
+
+@media (max-width: 960px) {
+  .piece--h .piece__body { grid-template-columns: minmax(0, 1fr); }
+  .piece--v { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); column-gap: var(--s-6); }
+  .piece--h .piece__head, .piece--h .piece__facts { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .piece--v { grid-template-columns: 1fr; }
+  .piece--v .piece__stage { width: min(100%, 22rem); }
+}

@@ -24,7 +24,25 @@
   <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png" />
   <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png" />
   <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/marfil.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/componentes/botones.css" />
+  <link rel="stylesheet" href="css/componentes/cabecera.css" />
+  <link rel="stylesheet" href="css/componentes/pie.css" />
+  <link rel="stylesheet" href="css/componentes/listas.css" />
+  <link rel="stylesheet" href="css/componentes/piezas.css" />
+  <link rel="stylesheet" href="css/componentes/paleta.css" />
+  <link rel="stylesheet" href="css/componentes/montaje.css" />
+  <link rel="stylesheet" href="css/animaciones.css" />
+  <link rel="modulepreload" href="js/comun/utilidades.js" />
+  <link rel="modulepreload" href="js/comun/revelado.js" />
+  <link rel="modulepreload" href="js/comun/tema.js" />
+  <link rel="modulepreload" href="js/comun/correo.js" />
+  <link rel="modulepreload" href="js/comun/reloj.js" />
+  <link rel="modulepreload" href="js/comun/transiciones.js" />
+  <link rel="modulepreload" href="js/comun/paleta.js" />
+  <link rel="modulepreload" href="js/comun/consola.js" />
   <script>
     document.documentElement.classList.add('js');
     try { var t = localStorage.getItem('jfv_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -75,7 +93,7 @@
 
     <!-- ── PIEZAS ───────────────────────────────────────────────
          Una pieza = un <article>. La plataforma sale del href de la fachada
-         (TikTok o YouTube): marfil.js crea el reproductor al pulsar, el
+         (TikTok o YouTube): piezas-video.js crea el reproductor al pulsar, el
          enlace «Ver en…» y el aviso de cookies.
          Formato: piece--h (horizontal) o piece--v (vertical).
          Cambiar de plataforma: href, piece--v/piece--h y póster (ver CLAUDE.md).
@@ -88,7 +106,7 @@
             <div class="piece__stage">
               <a class="video-facade" href="https://www.tiktok.com/@joanferre05/video/7672130306157055254"
                  data-title="Último día en Múnich">
-                <img src="images/piezas/munich.webp" alt="" width="810" height="1440" />
+                <img src="images/video/munich.webp" alt="" width="810" height="1440" />
                 <span class="video-facade__play" aria-hidden="true">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 </span>
@@ -111,7 +129,7 @@
             <div class="piece__stage">
               <a class="video-facade" href="https://www.tiktok.com/@joanferre05/video/7668324112787410198"
                  data-title="Motor y arquitectura">
-                <img src="images/piezas/motor.webp" alt="" width="810" height="1440" loading="lazy" />
+                <img src="images/video/motor.webp" alt="" width="810" height="1440" loading="lazy" />
                 <span class="video-facade__play" aria-hidden="true">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 </span>
@@ -134,7 +152,7 @@
             <div class="piece__stage" style="--play-y: 29%">
               <a class="video-facade" href="https://www.tiktok.com/@joanferre05/video/7665481761123552534"
                  data-title="De Alicante a Múnich">
-                <img src="images/piezas/vuelo.webp" alt="" width="810" height="1440" loading="lazy" />
+                <img src="images/video/vuelo.webp" alt="" width="810" height="1440" loading="lazy" />
                 <span class="video-facade__play" aria-hidden="true">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 </span>
@@ -206,7 +224,8 @@
     </div>
   </footer>
 
-  <script src="js/marfil.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/paginas/piezas-video.js"></script>
   <script data-goatcounter="https://joanferre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 

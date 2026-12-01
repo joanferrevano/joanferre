@@ -1,0 +1,74 @@
+/* ── Cabecera ────────────────────────────────────────────────── */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--line);
+}
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-5); min-height: 4.5rem;
+}
+.wordmark {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.375rem;
+  letter-spacing: -0.03em; text-decoration: none;
+}
+.nav { display: flex; align-items: center; gap: var(--s-6); }
+.nav a {
+  position: relative; text-decoration: none; font-size: var(--fs-small); font-weight: 500;
+  padding-block: var(--s-2);
+}
+/* indicador de sección actual: línea de acento que crece desde la izquierda */
+.nav a:not(.nav__contact)::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--clay); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur) var(--ease);
+}
+.nav a[aria-current]:not(.nav__contact)::after { transform: scaleX(1); }
+.nav__contact {
+  padding: 0.5rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-s);
+  transition: background-color var(--dur), border-color var(--dur);
+}
+.nav__contact[aria-current] { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+
+/* ── Cambio de tema ──────────────────────────────────────────── */
+/* El botón lo inserta tema.js: sin JS no aparece. */
+.site-header__inner { position: relative; }
+.nav { margin-left: auto; }
+
+.theme-toggle {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-s);
+}
+.theme-toggle svg { transition: transform var(--dur) var(--ease); }
+.theme-toggle[aria-pressed="true"] svg { transform: rotate(180deg); }
+/* fundido entre temas (View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+/* durante el cambio, que ningún color se anime por su cuenta */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+
+/* Clics seguidos: que no se seleccione el botón */
+.theme-toggle { -webkit-user-select: none; user-select: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover { background: var(--sand); }
+  .nav a:not(.nav__contact):hover::after { transform: scaleX(1); }
+  .nav__contact:not([aria-current]):hover { background: var(--sand); border-color: var(--charcoal); }
+}
+
+@media (max-width: 640px) {
+  /* Cabecera en dos líneas, sin menú desplegable ni JS: la navegación siempre está a la vista */
+  .site-header { position: static; }
+  .site-header__inner { flex-direction: column; align-items: flex-start; gap: var(--s-2); padding-block: var(--s-4) var(--s-3); }
+  .nav { flex-wrap: wrap; gap: var(--s-1) var(--s-4); width: 100%; margin-left: 0; }
+  .theme-toggle { position: absolute; top: var(--s-3); right: var(--gutter); }
+  .nav a { padding-block: var(--s-3); font-size: 0.875rem; }
+  .nav__contact { padding: 0.5rem 0.75rem; }
+}
+
+/* Móviles muy estrechos: los cuatro enlaces siguen en una línea */
+@media (max-width: 360px) {
+  .nav { justify-content: space-between; gap: var(--s-1); }
+  .nav a { font-size: var(--fs-meta); }
+  .nav__contact { padding-inline: 0.5rem; }
+}

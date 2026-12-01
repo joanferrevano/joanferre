@@ -1,0 +1,53 @@
+/* ── Contacto: columnas, enlaces y formulario ────────────────── */
+.contact-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-8); }
+.contact-grid__info { grid-column: 1 / span 5; display: grid; gap: var(--s-7); align-content: start; }
+.contact-grid__form { grid-column: 7 / span 6; }
+.contact-mail { font-family: var(--font-display); font-size: clamp(1.125rem, 5.6vw, 2.5rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: break-word; }
+.link-list { display: grid; gap: var(--s-2); }
+
+.form { display: grid; gap: var(--s-5); }
+.form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
+.form__group { display: grid; gap: var(--s-2); }
+.form__label { font-size: var(--fs-small); font-weight: 500; }
+.form__input {
+  width: 100%; padding: 0.875rem 1rem;
+  background: var(--ivory); border: 1px solid var(--line-strong); border-radius: var(--r-m);
+  transition: border-color var(--dur), background-color var(--dur);
+}
+.form__input::placeholder { color: var(--stone); opacity: 0.8; }
+.form__input:focus-visible { border-color: var(--charcoal); outline: 3px solid var(--clay); outline-offset: 2px; }
+.form__textarea { min-height: 9rem; resize: vertical; display: block; }
+/* trazo que crece bajo el campo con el foco (el anillo de foco se mantiene) */
+.form__group { position: relative; }
+.form__group::after {
+  content: ''; position: absolute; left: var(--r-m); right: var(--r-m); bottom: 0; height: 2px;
+  background: var(--clay); transform: scaleX(0); transform-origin: left; pointer-events: none;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.form__group:focus-within::after { transform: scaleX(1); }
+.form__input[aria-invalid="true"] { border-color: var(--error); }
+/* error y contador van fuera de .form__group para no mover el trazo del foco */
+.form__error { font-size: var(--fs-small); color: var(--error); }
+.form__error:not(:empty), .form__counter { margin-top: var(--s-2); }
+.form__counter, .form__privacy { font-size: var(--fs-meta); color: var(--stone); }
+.form__counter.is-over { color: var(--error); }
+.form__privacy { margin-top: var(--s-3); }
+.form__aviso { min-height: 1.5em; font-size: var(--fs-small); }
+.form__aviso.is-error { color: var(--error); }
+.form__aviso.is-warn  { color: var(--clay-deep); }
+.form__aviso.is-ok    { color: var(--ok); }
+.form__aviso.is-error, .form__aviso.is-warn, .form__aviso.is-ok { animation: rise var(--dur-slow) var(--ease) both; }
+.form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .form__input:hover:not([aria-invalid]) { border-color: var(--charcoal); }
+}
+
+@media (max-width: 960px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .contact-grid__info, .contact-grid__form { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .form__row { grid-template-columns: 1fr; }
+}

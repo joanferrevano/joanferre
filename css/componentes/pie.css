@@ -1,0 +1,26 @@
+/* ── Pie y bloque de contacto ────────────────────────────────── */
+.site-footer { border-top: 1px solid var(--line); padding-top: var(--section); padding-bottom: var(--s-6); background: var(--ivory); }
+.site-footer__top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-6); }
+.site-footer__title { grid-column: 1 / span 6; font-size: var(--fs-h1); letter-spacing: -0.04em; }
+.site-footer__contact { grid-column: 8 / span 5; align-self: end; display: grid; gap: var(--s-5); }
+.site-footer__mail {
+  font-family: var(--font-display); font-size: clamp(1.125rem, 5.2vw, 1.5rem); font-weight: 600; letter-spacing: -0.015em;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.25em; text-decoration-thickness: 1px;
+  overflow-wrap: anywhere; transition: text-decoration-color var(--dur), color var(--dur);
+}
+.site-footer__links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); font-size: var(--fs-small); }
+.site-footer__bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3) var(--s-6);
+  margin-top: var(--section); padding-top: var(--s-5); border-top: 1px solid var(--line);
+  font-size: var(--fs-meta); color: var(--stone);
+}
+.site-footer__bottom nav { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+
+@media (hover: hover) and (pointer: fine) {
+  .site-footer__mail:hover { color: var(--clay-deep); text-decoration-color: var(--clay); }
+}
+
+@media (max-width: 960px) {
+  .site-footer__top { grid-template-columns: minmax(0, 1fr); }
+  .site-footer__title, .site-footer__contact { grid-column: 1 / -1; }
+}

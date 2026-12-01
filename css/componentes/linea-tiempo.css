@@ -1,0 +1,42 @@
+/* ── Línea de tiempo de la página ────────────────────────────── */
+/* La crea linea-tiempo.js en las páginas con secciones [data-clip]. */
+.timeline {
+  position: sticky; top: calc(4.5rem + 1px); z-index: 40;
+  background: var(--ivory); border-bottom: 1px solid var(--line);
+}
+.timeline__inner { display: flex; align-items: center; gap: var(--s-5); height: 2.5rem; }
+.timeline__label { flex: none; width: 10rem; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; }
+.timeline__keys { flex: none; font-size: var(--fs-meta); color: var(--stone); visibility: hidden; }
+.timeline:focus-within .timeline__keys { visibility: visible; }
+.timeline__track { position: relative; flex: 1; display: flex; gap: 3px; height: 100%; }
+.timeline__clip { position: relative; flex: 1 1 0; min-width: 1.5rem; }   /* zona de pulsación: toda la altura */
+.timeline__clip:focus-visible { outline-offset: -3px; }
+.timeline__bar {
+  position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px;
+  background: var(--line); border-radius: 2px; overflow: hidden;
+}
+.timeline__fill { display: block; height: 100%; background: var(--line-strong); transform: scaleX(0); transform-origin: left; }
+.timeline__clip[aria-current] .timeline__fill { background: var(--charcoal); }
+.timeline__head { position: absolute; inset: 0; pointer-events: none; }   /* ocupa la pista: translateX en % */
+.timeline__head::before {
+  content: ''; position: absolute; left: -1px; top: 0.5rem; bottom: 0.5rem; width: 2px; background: var(--clay);
+}
+.has-timeline { scroll-padding-top: 8rem; }
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline__clip:hover .timeline__bar { background: var(--line-strong); }
+}
+
+@media (max-width: 640px) {
+  /* En móvil, la línea de tiempo es una raya fina informativa */
+  .timeline { position: fixed; top: 0; left: 0; right: 0; z-index: 60; border-bottom: 0; background: transparent; pointer-events: none; }
+  .timeline__inner { height: 3px; padding-inline: 0; gap: 0; }
+  .timeline__label, .timeline__keys, .timeline__head { display: none; }
+  .timeline__track { gap: 2px; }
+  .timeline__clip { min-width: 0; }
+  .timeline__bar { top: 0; height: 3px; margin-top: 0; border-radius: 0; }
+  .timeline__clip .timeline__fill, .timeline__clip[aria-current] .timeline__fill { background: var(--clay); }
+  .has-timeline { scroll-padding-top: 1rem; }
+}
+
+@media print { .timeline { display: none; } }

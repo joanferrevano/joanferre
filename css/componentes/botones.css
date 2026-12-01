@@ -1,0 +1,63 @@
+/* ── Enlaces y botones ───────────────────────────────────────── */
+.link {
+  text-decoration: underline; text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px; text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--dur), color var(--dur);
+}
+
+/* zona pulsable de al menos 24 px en enlaces sueltos (pie, listas, ruta de la ficha) */
+.site-footer__links a, .site-footer__bottom nav a, .link-list a, .contact-mail, .page-head .meta a { padding-block: var(--s-1); }
+.page-head .meta a { padding-block: 0.3rem; }
+
+.link-arrow {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font-weight: 500; text-decoration: none;
+}
+.link-arrow span:first-child {
+  text-decoration: underline; text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px; text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--dur);
+}
+.link-arrow .arrow { transition: transform var(--dur) var(--ease); }
+.link-arrow:focus-visible .arrow { transform: translateX(4px); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 3rem; padding: 0.75rem 1.5rem;
+  background: var(--charcoal); color: var(--ivory);
+  border: 1px solid var(--charcoal); border-radius: var(--r-m);
+  font-weight: 500; text-decoration: none;
+  transition: background-color var(--dur), border-color var(--dur), color var(--dur);
+}
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+.btn--outline { background: transparent; color: var(--charcoal); border-color: var(--line-strong); }
+
+/* ── Copiar correo ───────────────────────────────────────────── */
+.mail-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.copy-btn {
+  display: inline-grid; align-items: center; justify-items: center;
+  min-height: 2.75rem; padding: 0.5rem 1rem;
+  background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-s);
+  font-size: var(--fs-small); font-weight: 500;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+/* los tres textos ocupan la misma celda: el botón no cambia de tamaño */
+.copy-btn__state {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--s-2);
+  visibility: hidden; opacity: 0; transform: translateY(6px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur);
+}
+.copy-btn[data-state="idle"] .copy-btn__state--idle,
+.copy-btn[data-state="ok"] .copy-btn__state--ok,
+.copy-btn[data-state="error"] .copy-btn__state--error { visibility: visible; opacity: 1; transform: none; }
+.copy-btn[data-state="ok"] { border-color: var(--ok); color: var(--ok); }
+.copy-btn[data-state="error"] { border-color: var(--error); color: var(--error); }
+
+@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover { background: var(--sand); }
+  .link:hover { color: var(--clay-deep); text-decoration-color: var(--clay); }
+  .link-arrow:hover span:first-child { text-decoration-color: var(--clay); }
+  .link-arrow:hover .arrow { transform: translateX(4px); }
+  .btn:hover:not([disabled]) { background: var(--clay-deep); border-color: var(--clay-deep); }
+  .btn--outline:hover:not([disabled]) { background: var(--sand); border-color: var(--charcoal); }
+}
