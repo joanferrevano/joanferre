@@ -79,7 +79,7 @@ joanferre/
 │   ├── comun/                    utilidades · revelado · tema · correo · reloj
 │   │                             transiciones · paleta · consola
 │   └── paginas/                  formulario · piezas-video · despiece
-│                                 linea-tiempo · demo-silencios · cita
+│                                 linea-tiempo · demo-silencios · cita · resumen-ahora
 ├── _herramientas/                NO se publica (Jekyll excluye lo que empieza por «_»)
 │   ├── servir.ps1                Servidor local (ver §4)
 │   └── banner_linkedin_joan_v5.html   Generador de banner (1584×396), independiente
@@ -176,7 +176,7 @@ La cabecera y el pie están **duplicados a mano** en cada página (no hay planti
 
 ### Contenido por página
 
-- **`index.html`:** `.hero` (H1 `.hero__title` «Joan Ferre.» con el punto en `.dot`; `.hero__grid` con la línea «Programador y editor de vídeo.» y, a la derecha, la frase «Cuento historias reales. También las programo.» + localidad) → `.areas` con dos `.area` (Programación, Edición de vídeo) → `.feature` con BatoiLOGIC (resumen) → `.context` (una línea de experiencia actual y la anterior, con enlace a Sobre mí) → footer de contacto. Un comentario HTML marca dónde añadir un segundo destacado cuando haya una pieza de edición real.
+- **`index.html`:** `.hero` (H1 `.hero__title` «Joan Ferre.» con el punto en `.dot`; `.hero__grid` con la línea «Programador y editor de vídeo.» y, a la derecha, la frase «Cuento historias reales. También las programo.» + localidad) → `.areas` con dos `.area` (Programación, Edición de vídeo) → `.feature` con BatoiLOGIC (resumen) → dos `.context`: «Experiencia» (actual y anterior, con enlace a Sobre mí) y «Ahora» (frase traída de `ahora.html`, §11) → footer de contacto. Un comentario HTML marca dónde añadir un segundo destacado cuando haya una pieza de edición real.
 - **`dev.html`:** `.page-head` (H1 «Programación») → `.feature` «Proyecto principal» (BatoiLOGIC, enlaces a ficha, memoria GitBook y organización GitHub) → «Otros proyectos» en dos `.group` de `.rows` («Herramientas y aplicaciones»; «Videojuegos y realidad virtual») → `dl.stack` (Lenguajes · Frameworks y plataformas · Datos y despliegue) → «Experiencia» (resumen de 2 filas con enlace a Sobre mí) → puente `.areas` hacia Edición.
 - **`video.html`:** `.page-head` (H1 «Edición de vídeo») → piezas (`.pieces`, hoy tres verticales alojadas en TikTok, en este orden: «Último día en Múnich», «Motor y arquitectura», «De Alicante a Múnich») → un bloque «¿Tienes un proyecto de vídeo?» con botón a `contact.html` → puente `.areas` hacia Programación.
 - **`about.html`:** `.page-head.page-head--photo` (H1 «Joan Ferre Vañó» y foto a la derecha; debajo en ≤960) → cita propia (`.quote`) → «Trayectoria» (2 `.row--3`: empresa actual y prácticas anteriores, con datos y funciones) → «Formación» (ciclo superior con detalle y proyecto final enlazado; bachillerato como `.row--minor`; inglés) → `.areas` hacia las dos áreas.
@@ -299,6 +299,7 @@ Módulos ES nativos (`type="module"`), sin librerías. Estilo ES5 con `import`/`
 | `linea-tiempo` | Programación, Sobre mí, BatoiLOGIC |
 | `demo-silencios` | Programación |
 | `cita` | Sobre mí |
+| `resumen-ahora` | Portada: trae el `data-resumen` de `ahora.html` |
 
 Funciones:
 
@@ -399,7 +400,7 @@ El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, l
 - Portada: dos filas `.area` (acceso a las áreas), el destacado enlaza a `batoilogic.html`, la línea de contexto a `about.html`.
 - Contacto accesible desde todas las páginas: enlace en la cabecera + bloque de contacto en el pie.
 - Sin menú móvil ni scroll suave por JS. La transición entre páginas se describe en §6. Único enlace de ancla interno: `#contenido` (enlace de salto).
-- `ahora.html` y `equipo.html` **no están en el menú principal**: se enlazan desde el pie (`nav` «Pie») y la paleta; `equipo.html`, además, desde Sobre mí (`.context` tras Formación). `404.html` no las enlaza.
+- `ahora.html` y `equipo.html` **no están en el menú principal** (decisión de Joan). Se enlazan desde el pie, la paleta (también sus apartados, con `data-clip` en cada fila; no tienen línea de tiempo) y en contexto: portada (línea «Ahora»; la anterior se titula «Experiencia»), Programación (Stack → `equipo.html#programacion`; «En marcha» → `ahora.html#proyectos`), Edición (→ `equipo.html#grabacion`), Sobre mí (junto al CV), Contacto (bajo la disponibilidad) y `404.html`.
 - `youtube.html` redirige a `index.html` (no está en ningún menú).
 
 ---
@@ -421,7 +422,7 @@ El sitio no usa imágenes de stock. En las páginas activas solo hay favicons, l
 
 ### Actualizar «Ahora» (2 minutos)
 Solo se toca `ahora.html` (hay un comentario arriba que lo recuerda):
-1. Cambia la fecha: `<time datetime="2026-11">noviembre 2026</time>` (texto y `datetime`).
+1. Cambia la fecha: `<time datetime="2026-12">diciembre 2026</time>` (texto y `datetime`) y, en esa misma etiqueta `<p>`, la frase de `data-resumen`: es la que muestra la portada.
 2. Edita los bloques Trabajo, Proyectos, Editando y Aprendiendo. Un bloque es un `<li class="row row--3">`; para varias entradas usa `<ul class="row__list row__wide">`.
 3. Quita lo que ya no sea cierto. Solo lo que Joan confirme (§2).
 
@@ -486,7 +487,7 @@ No cambies la URL de la API, el destinatario, los IDs de campos (`nombre`, `emai
 ## 15. Estado del contenido
 
 **Publicado (confirmado por Joan):**
-- «Ahora» (noviembre 2026). Joan pidió no publicar planes de la empresa (como la implantación de Odoo) ni el curso concreto que quiere estudiar.
+- «Ahora» (diciembre 2026). En «Ahora» no se dice qué servicios, APIs ni software corren en el servidor casero. Joan pidió no publicar planes de la empresa (como la implantación de Odoo) ni el curso concreto que quiere estudiar.
 - «Mi equipo». Del servidor casero solo se publica «un portátil reutilizado con Linux, Docker, PostgreSQL y Tailscale»: **nunca** IPs, puertos, nombres de máquina, distribución ni antigüedad. «Próximamente: una cámara de vídeo dedicada (2027)» es una excepción pedida por Joan a la regla de no anunciar cosas futuras.
 - Despiece de la cámara en «Mi equipo», generado con IA. Va sin pie (decisión de Joan), que también dejó el logo del revés de la batería.
 - Disponibilidad para encargos de edición de vídeo (Edición y Contacto).

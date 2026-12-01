@@ -130,9 +130,9 @@
     </section>
 
     <!-- ── MUESTRA DE TRABAJO ───────────────────────────────────
-         Hoy solo hay material incorporado de Programación.
-         Cuando exista la primera pieza de Edición, añadir aquí un
-         segundo destacado con el componente .piece (ver video.html). -->
+         Solo se destaca Programación. Las piezas de Edición están en
+         video.html; el segundo destacado se añadirá aquí, con el
+         componente .piece, cuando haya más. -->
     <section class="section">
       <div class="wrap">
         <article class="feature reveal">
@@ -154,15 +154,22 @@
     </section>
 
     <!-- ── CONTEXTO PROFESIONAL ─────────────────────────────── -->
-    <section class="section--tight" aria-label="Contexto profesional">
+    <section class="section--tight" aria-label="Experiencia y actualidad">
       <div class="wrap">
         <div class="context reveal">
-          <span class="eyebrow">Ahora</span>
+          <span class="eyebrow">Experiencia</span>
           <p class="context__text">
             <span>Gestión de pedidos y automatización de procesos en Ondulados del Papel.</span>
             <span class="muted">Antes, prácticas con Odoo en ARQU.</span>
           </p>
           <a class="link-arrow" href="about.html"><span>Sobre mí</span><span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <!-- El resumen se escribe en ahora.html (data-resumen); resumen-ahora.js
+             lo trae aquí. Sin JS se queda esta frase -->
+        <div class="context reveal">
+          <span class="eyebrow">Ahora</span>
+          <p class="context__text" data-resumen-destino>Lo que estoy haciendo este mes.</p>
+          <a class="link-arrow" href="ahora.html"><span>Ver más</span><span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -197,6 +204,7 @@
   </footer>
 
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/paginas/resumen-ahora.js"></script>
   <script data-goatcounter="https://joanferre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 

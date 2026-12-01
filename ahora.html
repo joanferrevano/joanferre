@@ -81,14 +81,16 @@
   <main id="contenido">
 
     <!-- ── PARA ACTUALIZAR ESTA PÁGINA ──────────────────────────
-         1. La fecha de «Actualizado» (texto y atributo datetime).
+         1. La fecha de «Actualizado» (texto y atributo datetime) y la frase
+            de data-resumen, que es la que se ve en la portada.
          2. Los cuatro bloques de abajo.
          No hace falta tocar ningún otro archivo (ver CLAUDE.md). -->
     <section class="page-head">
       <div class="wrap">
         <span class="eyebrow rise">Este mes</span>
         <h1 class="rise rise--2">Ahora</h1>
-        <p class="lead rise rise--3">Actualizado: <time datetime="2026-11">noviembre 2026</time></p>
+        <p class="lead rise rise--3"
+           data-resumen="Automatizando procesos con IA en el trabajo, aprendiendo a montar mi propio servidor y practicando edición de vídeo.">Actualizado: <time datetime="2026-12">diciembre 2026</time></p>
       </div>
     </section>
 
@@ -97,31 +99,30 @@
         <ul class="rows stagger">
 
           <!-- Trabajo -->
-          <li class="row row--3">
+          <li class="row row--3" id="trabajo" data-clip="Trabajo">
             <h2 class="eyebrow">Trabajo</h2>
             <p class="row__desc row__wide">En Ondulados del Papel, gestionando pedidos y automatizando procesos con Python e IA.</p>
           </li>
 
           <!-- Proyectos -->
-          <li class="row row--3">
+          <li class="row row--3" id="proyectos" data-clip="Proyectos">
             <h2 class="eyebrow">Proyectos</h2>
             <ul class="row__list row__wide">
-              <li>Mi servidor casero: Docker, PostgreSQL y un agente con IA que me ayuda a gestionarlo.</li>
-              <li>Reels automáticos generados desde el servidor.</li>
-              <li>La app <a class="link" href="https://github.com/joanferrevano/pausa-app" target="_blank" rel="noopener" aria-label="Pausa en GitHub">Pausa</a>.</li>
+              <li>Aprendiendo a crear y gestionar mi propio servidor casero.</li>
+              <li>Sigo desarrollando mis apps: <a class="link" href="https://github.com/joanferrevano/pausa-app" target="_blank" rel="noopener" aria-label="Pausa en GitHub">Pausa</a> y <a class="link" href="https://github.com/joanferrevano/Cubatis" target="_blank" rel="noopener" aria-label="Cubatis en GitHub">Cubatis</a>, un juego de fiesta para móvil que voy construyendo sobre la marcha.</li>
             </ul>
           </li>
 
           <!-- Editando -->
-          <li class="row row--3">
+          <li class="row row--3" id="editando" data-clip="Editando">
             <h2 class="eyebrow">Editando</h2>
-            <p class="row__desc row__wide">Un edit vertical sobre «Gigante de Cristal», de Barry B.</p>
+            <p class="row__desc row__wide">Practicando mis ediciones de vídeo, que iré mostrando aquí; ahora mismo, un edit vertical sobre «Gigante de Cristal», de Barry B.</p>
           </li>
 
           <!-- Aprendiendo -->
-          <li class="row row--3">
+          <li class="row row--3" id="aprendiendo" data-clip="Aprendiendo">
             <h2 class="eyebrow">Aprendiendo</h2>
-            <p class="row__desc row__wide">Seguir formándome en edición y realización audiovisual.</p>
+            <p class="row__desc row__wide">Herramientas de IA para vídeo (como el despiece de <a class="link" href="equipo.html">Mi equipo</a>) y seguir formándome en edición y realización audiovisual.</p>
           </li>
 
         </ul>

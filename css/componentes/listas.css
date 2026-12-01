@@ -39,6 +39,8 @@
 .context__text span { display: block; }
 .context__text .muted { font-family: var(--font-text); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; margin-top: var(--s-2); }
 .context .link-arrow { grid-column: 11 / span 2; justify-self: end; }
+.context + .context { margin-top: var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.group + .context { margin-top: var(--s-8); }
 
 /* ── Filas de datos (proyectos, experiencia, formación) ──────── */
 .rows { border-top: 1px solid var(--line); }

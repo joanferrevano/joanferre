@@ -10,7 +10,8 @@
 .page-head .eyebrow { display: block; margin-bottom: var(--s-5); }
 .page-head h1 { max-width: 14ch; }
 .page-head .lead { margin-top: var(--s-6); }
-.page-head__actions { margin-top: var(--s-6); }
+.page-head__actions { margin-top: var(--s-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
+.page-head__more { margin-top: var(--s-4); }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-5); margin-bottom: var(--s-7); }
 

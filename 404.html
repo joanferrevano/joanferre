@@ -35,6 +35,18 @@
   <script>
     document.documentElement.classList.add('js');
     try { var t = localStorage.getItem('jfv_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    window.addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      var d = document.documentElement;
+      d.classList.add('vt-arrive');
+      try {
+        if (!sessionStorage.getItem('jfv_vt')) return;
+        sessionStorage.removeItem('jfv_vt');
+      } catch (err) { return; }
+      d.classList.add('vt-title', 'vt-shared');
+      var done = function () { d.classList.remove('vt-title'); };
+      e.viewTransition.finished.then(done, done);
+    });
     setTimeout(function () {
       if (!document.documentElement.getAttribute('data-ready')) document.documentElement.classList.add('reveal-fallback');
     }, 3000);
@@ -65,6 +77,8 @@
         <p class="lead rise rise--3">Puede que el enlace sea antiguo o esté mal escrito.</p>
         <div class="page-head__actions rise rise--3">
           <a class="btn" href="https://joanferrevano.github.io/joanferre/">Ir a la portada</a>
+          <a class="link-arrow" href="https://joanferrevano.github.io/joanferre/ahora.html"><span>Ahora</span><span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="https://joanferrevano.github.io/joanferre/equipo.html"><span>Mi equipo</span><span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -95,6 +109,11 @@
         <span>Estadísticas sin cookies.</span>
         <nav aria-label="Pie">
           <a class="link" href="https://joanferrevano.github.io/joanferre/">Inicio</a>
+          <a class="link" href="https://joanferrevano.github.io/joanferre/dev.html">Programación</a>
+          <a class="link" href="https://joanferrevano.github.io/joanferre/video.html">Edición</a>
+          <a class="link" href="https://joanferrevano.github.io/joanferre/about.html">Sobre mí</a>
+          <a class="link" href="https://joanferrevano.github.io/joanferre/ahora.html">Ahora</a>
+          <a class="link" href="https://joanferrevano.github.io/joanferre/equipo.html">Mi equipo</a>
           <a class="link" href="https://joanferrevano.github.io/joanferre/contact.html">Contacto</a>
         </nav>
       </div>

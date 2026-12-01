@@ -4,7 +4,7 @@ import { toggleTheme, themeBtn } from './tema.js';
 import { copyText } from './correo.js';
 
 var headerInner = document.querySelector('.site-header__inner');
-var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-clip]'));
+var sections = Array.prototype.slice.call(document.querySelectorAll('[data-clip]'));
 
 var palette = document.createElement('dialog');
 
