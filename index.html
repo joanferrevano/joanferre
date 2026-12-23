@@ -4,19 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Joan Ferre: esta web se ha movido</title>
-  <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://joanferrevano.github.io/" />
   <meta http-equiv="refresh" content="0; url=https://joanferrevano.github.io/" />
   <script>
-    // Misma ruta, query y hash en la raíz: /joanferre/video.html?x=1#a -> /video.html?x=1#a
-    (function () {
-      var ruta = location.pathname.replace(/^\/joanferre(?=\/|$)/, '') || '/';
-      if (ruta.charAt(0) !== '/') { ruta = '/' + ruta; }
-      location.replace('https://joanferrevano.github.io' + ruta + location.search + location.hash);
-    })();
+    // Conserva la query y el hash, que el meta refresh pierde
+    location.replace('https://joanferrevano.github.io/' + location.search + location.hash);
   </script>
 </head>
 <body>
-  <p>Esta web se ha movido a <a href="https://joanferrevano.github.io/">joanferrevano.github.io</a>.</p>
+  <p>Esta web se ha movido. Ir a <a href="https://joanferrevano.github.io/">la portada</a>.</p>
 </body>
 </html>

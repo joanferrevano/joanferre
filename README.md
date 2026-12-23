@@ -1,9 +1,9 @@
 # joanferre (redirección)
 
-Mini repo que redirige `https://joanferrevano.github.io/joanferre/…` a `https://joanferrevano.github.io/…`, conservando ruta, query y hash.
+Mini repo que redirige `https://joanferrevano.github.io/joanferre/…` a `https://joanferrevano.github.io/…`.
 
-- `index.html` cubre `/joanferre/`.
-- `404.html` cubre cualquier otra ruta (por ejemplo `/joanferre/video.html`).
+- Cada página antigua (`index`, `about`, `dev`, `video`, `contact`, `batoilogic`, `ahora`, `equipo`) tiene su HTML y lleva a su equivalente en la raíz, conservando query y hash.
+- `404.html` lleva cualquier otra ruta a la portada nueva.
 
 ## Activarlo
 
